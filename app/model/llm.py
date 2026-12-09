@@ -29,34 +29,37 @@ class LLMClient:
 
 
 class vLLMClient(LLMClient):
-    """vLLM推理客户端."""
+    """通用 OpenAI-compatible 推理客户端（兼容 vLLM / Ollama / DeepSeek / OpenAI / MiniMax）."""
 
     def __init__(
         self,
         model: Optional[str] = None,
         api_base: Optional[str] = None,
+        api_key: Optional[str] = None,
         temperature: float = 0.7,
         max_tokens: int = 2048,
     ):
         """
-        初始化vLLM客户端.
+        初始化推理客户端.
 
         Args:
             model: 模型名称
             api_base: API base URL
+            api_key: API Key（本地 vLLM / Ollama 可留空，自动回落为 "EMPTY"）
             temperature: 温度参数
             max_tokens: 最大token数
         """
-        super().__init__(model)
         settings = get_settings()
-        self.api_base = api_base or f"http://{settings.VLLM_HOST}:{settings.VLLM_PORT}/v1"
+        super().__init__(model or settings.effective_llm_model)
+        self.api_base = api_base or settings.effective_llm_base_url
+        self.api_key = api_key or settings.effective_llm_api_key
         self.temperature = temperature
         self.max_tokens = max_tokens
 
         # 使用LangChain的OpenAI兼容接口
         self._llm = ChatOpenAI(
             model=self.model,
-            api_key="EMPTY",  # vLLM不需要API key
+            api_key=self.api_key,
             base_url=self.api_base,
             temperature=temperature,
             max_tokens=max_tokens,
@@ -82,7 +85,7 @@ class vLLMClient(LLMClient):
         # Create a new client for each request to avoid state issues
         llm = ChatOpenAI(
             model=self.model,
-            api_key="EMPTY",
+            api_key=self.api_key,
             base_url=self.api_base,
             temperature=kwargs.get("temperature", self.temperature),
             max_tokens=kwargs.get("max_tokens", self.max_tokens),
@@ -120,7 +123,7 @@ class vLLMClient(LLMClient):
         """
         from openai import OpenAI
 
-        client = OpenAI(api_key="EMPTY", base_url=self.api_base)
+        client = OpenAI(api_key=self.api_key, base_url=self.api_base)
 
         # 转换消息格式
         chat_messages = []
@@ -152,47 +155,33 @@ class vLLMClient(LLMClient):
 
 
 class VLMClient(vLLMClient):
-    """视觉语言模型客户端，继承vLLMClient."""
+    """视觉语言模型客户端（支持任意 OpenAI-compatible VLM：Qwen-VL / Gemini / Ollama / vLLM）."""
 
     def __init__(
         self,
         model: Optional[str] = None,
         api_base: Optional[str] = None,
+        api_key: Optional[str] = None,
         temperature: float = 0.7,
         max_tokens: int = 2048,
     ):
-        """
-        初始化VLM客户端.
-
-        Args:
-            model: 模型名称（默认为qwen-vl-plus）
-            api_base: API base URL
-            temperature: 温度参数
-            max_tokens: 最大token数
-        """
-        super().__init__(model, api_base, temperature, max_tokens)
+        settings = get_settings()
+        super().__init__(
+            model=model or settings.effective_vlm_model,
+            api_base=api_base or settings.effective_vlm_base_url,
+            api_key=api_key or settings.effective_vlm_api_key,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
 
     def chat_with_image(
         self,
         messages: List[Dict[str, Any]],
         **kwargs
     ) -> str:
-        """
-        带图像的聊天接口.
-
-        Args:
-            messages: 消息列表，支持图片内容
-                    [{"role": "user", "content": [
-                        {"type": "text", "text": "..."},
-                        {"type": "image_url", "image_url": {"url": "..."}}
-                    ]}]
-
-        Returns:
-            助手回复文本
-        """
         from openai import OpenAI
 
-        client = OpenAI(api_key="EMPTY", base_url=self.api_base)
+        client = OpenAI(api_key=self.api_key, base_url=self.api_base)
 
         response = client.chat.completions.create(
             model=self.model,

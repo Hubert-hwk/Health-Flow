@@ -34,6 +34,14 @@ class Settings(BaseSettings):
     VLLM_PORT: int = 8000
     VLLM_MODEL: str = "qwen-vl-plus"
 
+    # Universal OpenAI-compatible LLM / VLM gateway (Ollama, DeepSeek, Qwen-VL, Gemini, vLLM, etc.)
+    LLM_BASE_URL: str = ""
+    LLM_API_KEY: str = ""
+    LLM_MODEL: str = ""
+    VLM_BASE_URL: str = ""
+    VLM_API_KEY: str = ""
+    VLM_MODEL: str = ""
+
     MINIMAX_API_KEY: str = ""
     MINIMAX_MODEL: str = "MiniMax-M2.7"
     EMBEDDING_MODEL: str = "BAAI/bge-large-zh-v1.5"
@@ -65,6 +73,52 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+    @property
+    def effective_llm_base_url(self) -> str:
+        if self.LLM_BASE_URL.strip():
+            return self.LLM_BASE_URL.strip().rstrip("/")
+        if self.MINIMAX_API_KEY.strip() and self.VLLM_HOST == "localhost":
+            return "https://api.minimax.chat/v1"
+        return f"http://{self.VLLM_HOST}:{self.VLLM_PORT}/v1"
+
+    @property
+    def effective_llm_api_key(self) -> str:
+        if self.LLM_API_KEY.strip():
+            return self.LLM_API_KEY.strip()
+        if self.MINIMAX_API_KEY.strip() and self.effective_llm_base_url.startswith("https://api.minimax.chat"):
+            return self.MINIMAX_API_KEY.strip()
+        return "EMPTY"
+
+    @property
+    def effective_llm_model(self) -> str:
+        if self.LLM_MODEL.strip():
+            return self.LLM_MODEL.strip()
+        if self.MINIMAX_API_KEY.strip() and self.effective_llm_base_url.startswith("https://api.minimax.chat"):
+            return self.MINIMAX_MODEL
+        return self.VLLM_MODEL
+
+    @property
+    def effective_vlm_base_url(self) -> str:
+        if self.VLM_BASE_URL.strip():
+            return self.VLM_BASE_URL.strip().rstrip("/")
+        if self.LLM_BASE_URL.strip():
+            return self.LLM_BASE_URL.strip().rstrip("/")
+        return f"http://{self.VLLM_HOST}:{self.VLLM_PORT}/v1"
+
+    @property
+    def effective_vlm_api_key(self) -> str:
+        if self.VLM_API_KEY.strip():
+            return self.VLM_API_KEY.strip()
+        if self.LLM_API_KEY.strip():
+            return self.LLM_API_KEY.strip()
+        return "EMPTY"
+
+    @property
+    def effective_vlm_model(self) -> str:
+        if self.VLM_MODEL.strip():
+            return self.VLM_MODEL.strip()
+        return self.VLLM_MODEL
 
 
 @lru_cache

@@ -16,6 +16,7 @@ import {
 } from 'antd';
 import { DeleteOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { getReports, getReport, getReportMetrics, deleteReport } from '../api.js';
+import EvidencePreview from '../components/EvidencePreview.jsx';
 import { abnormalTag } from './Upload.jsx';
 
 export default function Reports() {
@@ -28,6 +29,7 @@ export default function Reports() {
   const [detail, setDetail] = useState(null);
   const [detailMetrics, setDetailMetrics] = useState([]);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [activeMetricKey, setActiveMetricKey] = useState(null);
 
   const search = async (values) => {
     const pid = (values?.patient_id || '').trim();
@@ -52,6 +54,7 @@ export default function Reports() {
     setDetailOpen(true);
     setDetail(report);
     setDetailMetrics([]);
+    setActiveMetricKey(null);
     setDetailLoading(true);
     try {
       const [detailData, metrics] = await Promise.all([
@@ -147,6 +150,11 @@ export default function Reports() {
             <Descriptions.Item label="创建时间">{detail.created_at ? new Date(detail.created_at).toLocaleString() : '—'}</Descriptions.Item>
           </Descriptions>
         )}
+        <EvidencePreview
+          metrics={detailMetrics}
+          activeKey={activeMetricKey}
+          onSelect={setActiveMetricKey}
+        />
         <Typography.Title level={5}>指标明细</Typography.Title>
         <Table
           rowKey={(r) => `${r.source_id || r.metric_name}-${r.report_id || ''}`}
@@ -155,6 +163,16 @@ export default function Reports() {
           dataSource={detailMetrics}
           pagination={false}
           scroll={{ x: 640 }}
+          onRow={(record) => ({
+            onClick: () => setActiveMetricKey(record.source_id || record.metric_name),
+            style: {
+              cursor: 'pointer',
+              background:
+                (record.source_id || record.metric_name) === activeMetricKey
+                  ? 'rgba(22, 119, 255, 0.08)'
+                  : undefined,
+            },
+          })}
           columns={[
             { title: '指标', dataIndex: 'metric_name', width: 130 },
             { title: '数值', dataIndex: 'metric_value', width: 90 },
