@@ -1,9 +1,12 @@
 """FastAPI entry point for HealthFlow."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.config import get_settings
@@ -105,3 +108,14 @@ app.include_router(report.router, prefix="/api/health", tags=["Report"])
 app.include_router(metric.router, prefix="/api/health", tags=["Metric"])
 app.include_router(kg.router, prefix="/api/health", tags=["Knowledge Graph"])
 app.include_router(train.router, prefix="/api/health/train", tags=["Training"])
+
+# When built (e.g. inside Docker), serve frontend/dist without shadowing API routes.
+_FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if _FRONTEND_DIST.is_dir():
+    _assets_dir = _FRONTEND_DIST / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
+
+    @app.get("/ui", include_in_schema=False)
+    async def serve_spa_index():
+        return FileResponse(str(_FRONTEND_DIST / "index.html"))

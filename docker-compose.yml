@@ -1,0 +1,54 @@
+# HealthFlow one-click deployment
+#   cp .env.example .env
+#   docker compose up -d                    # Zero-dependency SQLite + UI on http://localhost:8080
+#   docker compose --profile full up -d     # Enable optional Neo4j + Ollama local LLM
+
+services:
+  healthflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: healthflow:latest
+    container_name: healthflow-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=sqlite:///./data/healthflow.db
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  neo4j:
+    image: neo4j:5-community
+    container_name: healthflow-neo4j
+    restart: unless-stopped
+    environment:
+      - NEO4J_AUTH=neo4j/healthflow-dev
+    volumes:
+      - ./data/neo4j:/data
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    profiles:
+      - full
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: healthflow-ollama
+    restart: unless-stopped
+    volumes:
+      - ./data/ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    profiles:
+      - local
+      - full

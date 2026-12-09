@@ -56,6 +56,33 @@ cd frontend && npm install && npm run dev   # 打开 http://localhost:5173
 - API 文档：http://localhost:8080/docs
 - 健康检查：http://localhost:8080/health · 就绪检查：http://localhost:8080/ready
 
+### 🐳 Docker 一键启动（SQLite + 内置前端，零外部依赖）
+
+```bash
+cp .env.example .env
+docker compose up -d                    # 启动后端 + 静态前端（http://localhost:8080/ui）
+docker compose --profile full up -d     # 可选：同时拉起 Neo4j 图谱 + Ollama 本地大模型
+```
+
+### 🔌 接入桌面 AI Agent（MCP Server）
+
+```json
+{
+  "mcpServers": {
+    "healthflow": {
+      "command": "/path/to/Health-Flow/.venv/bin/python",
+      "args": ["-m", "app.mcp_server"]
+    }
+  }
+}
+```
+
+### 🛡️ 安全与分诊基准评测
+
+```bash
+python scripts/run_eval.py
+```
+
 > 💡 训练/向量相关重型依赖（torch、transformers、trl、vllm 等）在可选组里：`pip install -e ".[train]"`。注意 `vllm`、`bitsandbytes` 在 Linux 仅 CUDA 版，纯 CPU 环境请勿安装。
 
 ---
