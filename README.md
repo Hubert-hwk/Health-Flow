@@ -145,10 +145,11 @@ app/
 ├── data/                     # SQLAlchemy、Milvus、Neo4j 适配层（均为可选服务，缺失自动降级）
 ├── schema/                   # API 请求/响应模型
 ├── model/                    # LLM / VLM / Embedding 客户端
+├── mcp_server.py             # 本地 stdio MCP Server
 └── api/                      # FastAPI 路由
 frontend/                     # Vite + React Web 前端
-scripts/                      # Milvus/Neo4j 初始化、数据生成
-tests/                        # pytest 测试（118 passed）
+scripts/                      # Milvus/Neo4j 初始化、数据生成、安全评测
+tests/                        # pytest 测试（138 passed） & 医疗安全评测集
 ```
 
 ## 主要接口
@@ -193,6 +194,14 @@ python scripts/run_dataset_generation.py  # 数据增强生成 SFT 数据（需 
 - 开发环境默认 SQLite，无需启动 MySQL；生产设置 `APP_ENV=production` 或 `DATABASE_URL`
 - 训练需要 GPU、PyTorch、TRL 与授权数据；本地推理需要 OpenAI 兼容的 vLLM 服务
 - 训练数据、模型权重、患者报告不随仓库发布
+
+---
+
+## 📝 更新日志
+
+完整变更记录见 [CHANGELOG.md](CHANGELOG.md)：
+- **2026-12-09**：新增通用 OpenAI 兼容 LLM/VLM 网关、Docker 一键启动与 CI、本地 stdio MCP Server、前端报告 BBox 证据高亮及医疗安全确定性评测集（15/15）。
+- **2026-12**：使用 Ant Design + Recharts 重构前端界面，并完成安全清理规范。
 
 ---
 
