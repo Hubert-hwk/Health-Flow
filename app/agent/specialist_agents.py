@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Dict, Iterator, List
 
 from app.model.llm import get_llm_client
 
@@ -16,14 +16,14 @@ SPECIALIST_PROMPTS = {
 }
 
 
-def run_specialist_agent(
+def build_specialist_messages(
     query: str,
     department: str,
     rag_context: str,
     history: List[Dict[str, str]],
     *,
     human_review_required: bool = False,
-) -> str:
+) -> List[Dict[str, str]]:
     specialty = SPECIALIST_PROMPTS.get(department, SPECIALIST_PROMPTS["全科"])
     review_hint = "当前请求需要人工复核，回答中必须明确不确定性。" if human_review_required else ""
     messages = [
@@ -49,4 +49,47 @@ def run_specialist_agent(
             ),
         }
     )
+    return messages
+
+
+def run_specialist_agent(
+    query: str,
+    department: str,
+    rag_context: str,
+    history: List[Dict[str, str]],
+    *,
+    human_review_required: bool = False,
+) -> str:
+    messages = build_specialist_messages(
+        query,
+        department,
+        rag_context,
+        history,
+        human_review_required=human_review_required,
+    )
     return get_llm_client().chat(messages)
+
+
+def stream_specialist_agent(
+    query: str,
+    department: str,
+    rag_context: str,
+    history: List[Dict[str, str]],
+    *,
+    human_review_required: bool = False,
+) -> Iterator[str]:
+    messages = build_specialist_messages(
+        query,
+        department,
+        rag_context,
+        history,
+        human_review_required=human_review_required,
+    )
+    client = get_llm_client()
+    stream_fn = getattr(client, "stream_chat", None)
+    if callable(stream_fn):
+        yield from stream_fn(messages)
+        return
+    text = client.chat(messages)
+    if text:
+        yield text

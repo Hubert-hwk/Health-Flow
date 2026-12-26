@@ -67,6 +67,8 @@ class ChatResponse(BaseModel):
     references: List[ReferenceItem] = Field(default_factory=list)
     safety_check: SafetyCheckResult
     feedback_info: FeedbackInfo
+    trace_id: Optional[str] = None
+    stage_timings_ms: Dict[str, float] = Field(default_factory=dict)
 
 
 class ChatStreamRequest(ChatRequest):
@@ -85,3 +87,30 @@ class RoutingResponse(BaseModel):
     reasoning: str
     low_confidence: bool = False
     human_review_required: bool = False
+
+
+class AuditTraceResponse(BaseModel):
+    trace_id: str
+    session_id: Optional[str] = None
+    patient_id: Optional[str] = None
+    user_query: str
+    routed_department: Optional[str] = None
+    agent_used: Optional[str] = None
+    confidence: Optional[float] = None
+    human_review_required: bool = False
+    risk_level: Optional[str] = None
+    stage_timings_ms: Dict[str, float] = Field(default_factory=dict)
+    evidence_snapshot: List[ReferenceItem] = Field(default_factory=list)
+    recursion_depth: int = 0
+    evidence_score: Optional[float] = None
+    contradictions: List[str] = Field(default_factory=list)
+    safety_passed: bool = True
+    safety_red_flag: bool = False
+    safety_warnings: List[str] = Field(default_factory=list)
+    stream_mode: bool = False
+    created_at: Optional[datetime] = None
+
+
+class AuditTraceListResponse(BaseModel):
+    traces: List[AuditTraceResponse]
+    count: int

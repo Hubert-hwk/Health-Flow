@@ -14,6 +14,7 @@ from app.agent.consistency_manager import (
 )
 from app.agent.graph.medical_graph import (
     run_medical_query,
+    stream_medical_query,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "ConsistencyManager",
     "get_consistency_manager",
     "run_medical_query",
+    "stream_medical_query",
 ]

@@ -1,6 +1,6 @@
 """LLM client封装，集成vLLM推理."""
 
-from typing import List, Optional, Dict, Any, Union
+from typing import Any, Dict, Iterator, List, Optional, Union
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from langchain_openai import ChatOpenAI
 
@@ -26,6 +26,14 @@ class LLMClient:
             助手回复文本
         """
         raise NotImplementedError
+
+    def stream_chat(self, messages: List[Dict[str, str]], **kwargs) -> Iterator[str]:
+        """
+        流式聊天接口，默认回落到同步 chat 单次输出。
+        """
+        text = self.chat(messages, **kwargs)
+        if text:
+            yield text
 
 
 class vLLMClient(LLMClient):
@@ -105,6 +113,39 @@ class vLLMClient(LLMClient):
 
         response = llm.invoke(langchain_messages)
         return response.content
+
+    def stream_chat(
+        self,
+        messages: List[Dict[str, str]],
+        **kwargs,
+    ) -> Iterator[str]:
+        """流式聊天接口，逐 token 返回增量文本。"""
+        from langchain_openai import ChatOpenAI
+
+        llm = ChatOpenAI(
+            model=self.model,
+            api_key=self.api_key,
+            base_url=self.api_base,
+            temperature=kwargs.get("temperature", self.temperature),
+            max_tokens=kwargs.get("max_tokens", self.max_tokens),
+            streaming=True,
+        )
+
+        langchain_messages = []
+        for msg in messages:
+            role = msg.get("role", "user")
+            content = msg["content"]
+            if role == "system":
+                langchain_messages.append(SystemMessage(content=content))
+            elif role == "user":
+                langchain_messages.append(HumanMessage(content=content))
+            elif role == "assistant":
+                langchain_messages.append(AIMessage(content=content))
+
+        for chunk in llm.stream(langchain_messages):
+            content = getattr(chunk, "content", "")
+            if isinstance(content, str) and content:
+                yield content
 
     def chat_with_json(
         self,
@@ -275,6 +316,24 @@ class MiniMaxClient(LLMClient):
 
         response = self._llm.invoke(langchain_messages)
         return response.content
+
+    def stream_chat(self, messages: List[Dict[str, str]], **kwargs) -> Iterator[str]:
+        """流式聊天接口，逐 chunk 返回增量文本。"""
+        langchain_messages = []
+        for msg in messages:
+            role = msg.get("role", "user")
+            content = msg["content"]
+            if role == "system":
+                langchain_messages.append(SystemMessage(content=content))
+            elif role == "user":
+                langchain_messages.append(HumanMessage(content=content))
+            elif role == "assistant":
+                langchain_messages.append(AIMessage(content=content))
+
+        for chunk in self._llm.stream(langchain_messages):
+            content = getattr(chunk, "content", "")
+            if isinstance(content, str) and content:
+                yield content
 
     def chat_with_json(
         self,
