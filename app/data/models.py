@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import declarative_base, relationship
 
 
@@ -84,3 +84,43 @@ class RoutingLog(Base):
     created_at = Column(DateTime, default=datetime.now)
 
     session = relationship("ChatSession", back_populates="routing_logs")
+
+
+class TrainingTask(Base):
+    __tablename__ = "training_tasks"
+
+    task_id = Column(String(64), primary_key=True)
+    task_type = Column(String(32), nullable=False, index=True)
+    status = Column(String(32), nullable=False, default="QUEUED", index=True)
+    progress = Column(Float, nullable=False, default=0.0)
+    params = Column(JSON)
+    output_path = Column(String(512))
+    model_path = Column(String(512))
+    stats = Column(JSON)
+    error = Column(Text)
+    created_at = Column(DateTime, default=datetime.now, index=True)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+
+class AuditTrace(Base):
+    __tablename__ = "audit_traces"
+
+    trace_id = Column(String(64), primary_key=True)
+    session_id = Column(Integer, ForeignKey("chat_sessions.id"), nullable=True, index=True)
+    patient_id = Column(String(64), nullable=True, index=True)
+    user_query = Column(Text, nullable=False)
+    routed_department = Column(String(64))
+    agent_used = Column(String(64))
+    confidence = Column(Float)
+    human_review_required = Column(Boolean, default=False)
+    risk_level = Column(String(32))
+    stage_timings_ms = Column(JSON)
+    evidence_snapshot = Column(JSON)
+    recursion_depth = Column(Integer, default=0)
+    evidence_score = Column(Float)
+    contradictions = Column(JSON)
+    safety_passed = Column(Boolean, default=True, index=True)
+    safety_red_flag = Column(Boolean, default=False, index=True)
+    safety_warnings = Column(JSON)
+    stream_mode = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.now, index=True)

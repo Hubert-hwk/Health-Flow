@@ -113,3 +113,26 @@ def test_finetune_request_defaults(client):
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "QUEUED"
+
+
+def test_training_task_persistence_and_cancel_protection():
+    """Verify training task is persisted in SQLite and cancellation cannot be overwritten."""
+    from app.service.task_manager import get_training_task_manager
+
+    manager = get_training_task_manager()
+    created = manager.create_task("augment", {"source": "template", "target_size": 10})
+    tid = created["task_id"]
+
+    fetched = manager.get_task(tid)
+    assert fetched is not None
+    assert fetched["status"] == "QUEUED"
+
+    cancelled = manager.cancel_task(tid)
+    assert cancelled is not None
+    assert cancelled["status"] == "CANCELLED"
+    assert manager.is_cancelled(tid) is True
+
+    # Subsequent non-forced updates must not overwrite CANCELLED status
+    after = manager.update_status(tid, "COMPLETED", 1.0)
+    assert after is not None
+    assert after["status"] == "CANCELLED"
