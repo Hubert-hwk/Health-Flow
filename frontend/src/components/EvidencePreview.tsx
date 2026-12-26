@@ -1,14 +1,25 @@
-import React from 'react';
 import { Card, Empty, Space, Tag, Typography } from 'antd';
+import type { MetricRecord } from '../types/api';
+
+interface EvidencePreviewProps {
+  metrics?: MetricRecord[];
+  activeKey?: string | null;
+  onSelect?: (key: string) => void;
+}
 
 /**
  * Coordinate-aware report evidence canvas.
  * Plots extracted metrics using their normalized [x1, y1, x2, y2] (0-1000)
  * layout coordinates and highlights the currently selected metric or citation.
  */
-export default function EvidencePreview({ metrics = [], activeKey = null, onSelect }) {
+export default function EvidencePreview({
+  metrics = [],
+  activeKey = null,
+  onSelect,
+}: EvidencePreviewProps) {
   const withCoords = metrics.filter(
-    (m) => Array.isArray(m.bbox_normalized) && m.bbox_normalized.length === 4,
+    (m): m is MetricRecord & { bbox_normalized: number[] } =>
+      Array.isArray(m.bbox_normalized) && m.bbox_normalized.length === 4,
   );
 
   if (withCoords.length === 0) {
@@ -46,20 +57,22 @@ export default function EvidencePreview({ metrics = [], activeKey = null, onSele
         }}
       >
         {pageMetrics.map((m, idx) => {
-          const [x1, y1, x2, y2] = m.bbox_normalized.map((v) => Math.max(0, Math.min(1000, Number(v) || 0)));
+          const [x1, y1, x2, y2] = m.bbox_normalized.map((v) =>
+            Math.max(0, Math.min(1000, Number(v) || 0)),
+          );
           const left = `${(x1 / 10).toFixed(2)}%`;
           const top = `${(y1 / 10).toFixed(2)}%`;
           const width = `${Math.max(4, (x2 - x1) / 10).toFixed(2)}%`;
           const height = `${Math.max(3.5, (y2 - y1) / 10).toFixed(2)}%`;
           const key = m.source_id || m.metric_name || String(idx);
           const isActive = key === (activeMetric.source_id || activeMetric.metric_name);
-          const isAbnormal = m.abnormal_flag && m.abnormal_flag !== 'normal';
+          const isAbnormal = Boolean(m.abnormal_flag && m.abnormal_flag !== 'normal');
 
           return (
             <button
               key={key}
               type="button"
-              onClick={() => onSelect && onSelect(key)}
+              onClick={() => onSelect?.(key)}
               title={`${m.metric_name}: ${m.metric_value} ${m.unit || ''}`}
               style={{
                 position: 'absolute',

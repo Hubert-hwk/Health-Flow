@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -12,31 +12,35 @@ import {
   Typography,
 } from 'antd';
 import { ApartmentOutlined, SearchOutlined } from '@ant-design/icons';
-import { kgDepartment } from '../api.js';
+import { kgDepartment } from '../api';
+import type { KgDepartmentResponse } from '../types/api';
 
 export default function KnowledgeGraph() {
   const [symptom, setSymptom] = useState('');
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<KgDepartmentResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const search = async () => {
     const s = symptom.trim();
-    if (!s) { message.warning('请输入症状关键词'); return; }
+    if (!s) {
+      message.warning('请输入症状关键词');
+      return;
+    }
     setError('');
     setLoading(true);
     try {
       const data = await kgDepartment(s);
       setResult(data);
     } catch (err) {
-      setError(err.message);
+      setError(err instanceof Error ? err.message : String(err));
       setResult(null);
     } finally {
       setLoading(false);
     }
   };
 
-  const hasResult = result && result.department;
+  const hasResult = Boolean(result && result.department);
 
   return (
     <div className="page-stack">
@@ -52,13 +56,15 @@ export default function KnowledgeGraph() {
               allowClear
               onPressEnter={search}
             />
-            <Button type="primary" icon={<SearchOutlined />} loading={loading} onClick={search}>查询</Button>
+            <Button type="primary" icon={<SearchOutlined />} loading={loading} onClick={search}>
+              查询
+            </Button>
           </Space>
         }
       >
         {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 12 }} />}
 
-        {hasResult ? (
+        {hasResult && result ? (
           <div className="kg-visual">
             <div className="kg-node kg-symptom">
               <Typography.Text strong>{result.symptom}</Typography.Text>
@@ -81,7 +87,7 @@ export default function KnowledgeGraph() {
         )}
       </Card>
 
-      {hasResult && (
+      {hasResult && result && (
         <Card size="small" title="查询详情">
           <Descriptions column={2} size="small" bordered>
             <Descriptions.Item label="症状">{result.symptom}</Descriptions.Item>

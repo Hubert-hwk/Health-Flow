@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "gen:api": "openapi-typescript openapi.json -o src/types/openapi.d.ts",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,7 +18,11 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "openapi-typescript": "^7.6.1",
+    "typescript": "^5.7.3",
     "vite": "^5.4.11"
   }
 }

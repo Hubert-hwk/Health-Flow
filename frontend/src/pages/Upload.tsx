@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Alert,
   Button,
@@ -14,13 +14,21 @@ import {
   Typography,
   Upload,
 } from 'antd';
+import type { TableColumnsType, UploadFile } from 'antd';
 import { InboxOutlined, ReloadOutlined } from '@ant-design/icons';
-import { uploadReport } from '../api.js';
+import { uploadReport } from '../api';
+import type { MedicalReportResponse, MetricRecord } from '../types/api';
 
-const REPORT_TYPES = ['体检', '门诊', '住院', '其他'];
+const REPORT_TYPES = ['体检', '门诊', '住院', '其他'] as const;
+
+interface UploadFormValues {
+  patient_id: string;
+  report_type?: string;
+  department?: string;
+}
 
 // 异常标记：H=偏高(红) L=偏低(橙) N=正常(绿)
-export function abnormalTag(flag) {
+export function abnormalTag(flag?: string | null) {
   if (!flag) return <Tag>—</Tag>;
   const f = String(flag).toUpperCase();
   if (f === 'H' || f === 'HIGH' || f === '高') return <Tag color="red">H 偏高</Tag>;
@@ -29,30 +37,30 @@ export function abnormalTag(flag) {
   return <Tag>{String(flag)}</Tag>;
 }
 
-const METRIC_COLUMNS = [
+const METRIC_COLUMNS: TableColumnsType<MetricRecord> = [
   { title: '指标', dataIndex: 'metric_name', width: 150 },
   { title: '数值', dataIndex: 'metric_value', width: 100 },
   { title: '单位', dataIndex: 'unit', width: 90 },
   { title: '参考范围', dataIndex: 'reference_range', width: 120 },
   { title: '趋势', dataIndex: 'trend', width: 70 },
-  { title: '异常', dataIndex: 'abnormal_flag', width: 100, render: (v) => abnormalTag(v) },
+  { title: '异常', dataIndex: 'abnormal_flag', width: 100, render: (v: string | null | undefined) => abnormalTag(v) },
   { title: '页码', dataIndex: 'page_number', width: 70 },
   { title: '证据原文', dataIndex: 'evidence_text', ellipsis: true },
   { title: '来源', dataIndex: 'source_id', width: 120 },
 ];
 
 export default function UploadPage() {
-  const [form] = Form.useForm();
-  const [fileList, setFileList] = useState([]);
+  const [form] = Form.useForm<UploadFormValues>();
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [uploading, setUploading] = useState(false);
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState<MedicalReportResponse | null>(null);
   const [error, setError] = useState('');
 
   const handleUpload = async () => {
     const values = await form.validateFields().catch(() => null);
     if (!values) return;
-    const file = fileList[0]?.originFileObj || fileList[0];
-    if (!file) {
+    const rawFile = fileList[0]?.originFileObj;
+    if (!rawFile) {
       message.warning('请先选择要上传的报告文件');
       return;
     }
@@ -61,15 +69,18 @@ export default function UploadPage() {
     try {
       const formData = new FormData();
       formData.append('patient_id', values.patient_id.trim());
-      formData.append('file', file);
+      formData.append('file', rawFile);
       if (values.report_type) formData.append('report_type', values.report_type);
-      if (values.department && values.department.trim()) formData.append('department', values.department.trim());
+      if (values.department && values.department.trim()) {
+        formData.append('department', values.department.trim());
+      }
       const data = await uploadReport(formData);
       setResult(data);
       message.success('报告解析成功');
     } catch (err) {
-      setError(err.message);
-      message.error(err.message);
+      const msg = err instanceof Error ? err.message : String(err);
+      setError(msg);
+      message.error(msg);
     } finally {
       setUploading(false);
     }
@@ -77,7 +88,10 @@ export default function UploadPage() {
 
   return (
     <div className="page-stack">
-      <Card title="上传体检报告" extra={<Typography.Text type="secondary">支持 PDF / JPG / PNG / GIF / BMP</Typography.Text>}>
+      <Card
+        title="上传体检报告"
+        extra={<Typography.Text type="secondary">支持 PDF / JPG / PNG / GIF / BMP</Typography.Text>}
+      >
         <Form form={form} layout="inline" style={{ rowGap: 16 }}>
           <Form.Item name="patient_id" label="患者编号" rules={[{ required: true, message: '请输入患者编号' }]}>
             <Input placeholder="例如 P001" style={{ width: 200 }} />
@@ -123,16 +137,24 @@ export default function UploadPage() {
             <Descriptions.Item label="患者编号">{result.patient_id}</Descriptions.Item>
             <Descriptions.Item label="报告类型">{result.report_type}</Descriptions.Item>
             <Descriptions.Item label="科室">{result.department || '—'}</Descriptions.Item>
-            <Descriptions.Item label="检查日期">{result.exam_date ? new Date(result.exam_date).toLocaleString() : '—'}</Descriptions.Item>
+            <Descriptions.Item label="检查日期">
+              {result.exam_date ? new Date(result.exam_date).toLocaleString() : '—'}
+            </Descriptions.Item>
           </Descriptions>
-          <Table
-            rowKey={(r) => `${r.source_id || r.metric_name || r.page_number || ''}`}
+          <Table<MetricRecord>
+            rowKey={(r, idx) => `${r.source_id || r.metric_name || r.page_number || idx}`}
             columns={METRIC_COLUMNS}
             dataSource={result.metrics || []}
             pagination={false}
             size="small"
             scroll={{ x: 900 }}
-            locale={{ emptyText: <Space direction="vertical"><Typography.Text type="secondary">未解析出指标（需要接入 VLM 解析服务）</Typography.Text></Space> }}
+            locale={{
+              emptyText: (
+                <Space direction="vertical">
+                  <Typography.Text type="secondary">未解析出指标（需要接入 VLM 解析服务）</Typography.Text>
+                </Space>
+              ),
+            }}
           />
         </Card>
       )}

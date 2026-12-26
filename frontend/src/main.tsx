@@ -2,11 +2,16 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import App from './App.jsx';
+import App from './App';
 import './styles.css';
 
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('Root element #root not found');
+}
+
 // Ant Design 全局配置：中文语言包 + 医疗蓝主题
-createRoot(document.getElementById('root')).render(
+createRoot(rootElement).render(
   <React.StrictMode>
     <ConfigProvider
       locale={zhCN}
@@ -25,5 +30,5 @@ createRoot(document.getElementById('root')).render(
     >
       <App />
     </ConfigProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );

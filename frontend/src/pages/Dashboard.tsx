@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Alert, Badge, Card, Col, Descriptions, Row, Spin, Typography } from 'antd';
+import type { BadgeProps } from 'antd';
 import {
   CheckCircleFilled,
   CloseCircleFilled,
@@ -8,20 +10,31 @@ import {
   ApartmentOutlined,
   BranchesOutlined,
 } from '@ant-design/icons';
-import { getHealth, getReady } from '../api.js';
+import { getHealth, getReady } from '../api';
+import type { HealthResponse, ReadyResponse } from '../types/api';
 
-function statusColor(v) {
+function statusColor(v: unknown): BadgeProps['status'] {
   if (v === true || v === 'ok' || v === 'healthy' || v === 'ready' || v === 'up') return 'success';
   if (v === false || v === 'down' || v === 'unhealthy' || v === 'error' || v === 'fail') return 'error';
-  return 'default'; // optional_unavailable / 未知
+  return 'default';
 }
 
-function StatusCard({ title, icon, value, loading }) {
+interface StatusCardProps {
+  title: string;
+  icon: ReactNode;
+  value: unknown;
+  loading: boolean;
+}
+
+function StatusCard({ title, icon, value, loading }: StatusCardProps) {
   const color = statusColor(value);
   return (
     <Card size="small" loading={loading}>
       <div className="status-card">
-        <div className="status-icon" style={{ color: color === 'success' ? '#52c41a' : color === 'error' ? '#ff4d4f' : '#8c8c8c' }}>
+        <div
+          className="status-icon"
+          style={{ color: color === 'success' ? '#52c41a' : color === 'error' ? '#ff4d4f' : '#8c8c8c' }}
+        >
           {icon}
         </div>
         <div>
@@ -40,8 +53,8 @@ function StatusCard({ title, icon, value, loading }) {
 }
 
 export default function Dashboard() {
-  const [health, setHealth] = useState(null);
-  const [ready, setReady] = useState(null);
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [ready, setReady] = useState<ReadyResponse | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -54,21 +67,15 @@ export default function Dashboard() {
         setHealth(h);
         setReady(r);
       } catch (e) {
-        if (!cancelled) setError(e.message);
+        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  const field = (obj, keys) => {
-    if (!obj || typeof obj !== 'object') return obj;
-    for (const k of keys) {
-      if (obj[k] !== undefined) return obj[k];
-    }
-    return obj;
-  };
 
   return (
     <div className="page-stack">
@@ -76,16 +83,21 @@ export default function Dashboard() {
         <Typography.Title level={5} style={{ marginTop: 0 }}>服务状态</Typography.Title>
         <Row gutter={[16, 16]}>
           <Col xs={24} sm={12} lg={6}>
-            <StatusCard title="服务状态" icon={<CloudServerOutlined />} value={field(health, ['status', 'service'])} loading={loading} />
+            <StatusCard
+              title="服务状态"
+              icon={<CloudServerOutlined />}
+              value={health?.status ?? health?.service}
+              loading={loading}
+            />
           </Col>
           <Col xs={24} sm={12} lg={6}>
-            <StatusCard title="数据库" icon={<DatabaseOutlined />} value={field(ready, ['database', 'db'])} loading={loading} />
+            <StatusCard title="数据库" icon={<DatabaseOutlined />} value={ready?.database} loading={loading} />
           </Col>
           <Col xs={24} sm={12} lg={6}>
-            <StatusCard title="Milvus 向量库" icon={<BranchesOutlined />} value={field(ready, ['milvus'])} loading={loading} />
+            <StatusCard title="Milvus 向量库" icon={<BranchesOutlined />} value={ready?.milvus} loading={loading} />
           </Col>
           <Col xs={24} sm={12} lg={6}>
-            <StatusCard title="Neo4j 图谱" icon={<ApartmentOutlined />} value={field(ready, ['neo4j'])} loading={loading} />
+            <StatusCard title="Neo4j 图谱" icon={<ApartmentOutlined />} value={ready?.neo4j} loading={loading} />
           </Col>
         </Row>
 

@@ -1,0 +1,2488 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HealthFlow 医疗辅助系统",
+    "description": "面向体检报告理解、证据检索和安全问答的医疗辅助系统。不能替代医生。",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "Readiness Check",
+        "operationId": "readiness_check_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/chat": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Chat",
+        "operationId": "chat_api_health_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/chat/stream": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Chat Stream",
+        "operationId": "chat_stream_api_health_chat_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/routing": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Routing",
+        "operationId": "routing_api_health_routing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/safety/check": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Safety Check",
+        "operationId": "safety_check_api_health_safety_check_get",
+        "parameters": [
+          {
+            "name": "content",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Content"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/traces": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "List Audit Traces",
+        "description": "查询医疗问答全链路审计 Trace 列表。",
+        "operationId": "list_audit_traces_api_health_traces_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "按患者编号过滤",
+              "title": "Patient Id"
+            },
+            "description": "按患者编号过滤"
+          },
+          {
+            "name": "session_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "按会话 ID 过滤（如 sess_1）",
+              "title": "Session Id"
+            },
+            "description": "按会话 ID 过滤（如 sess_1）"
+          },
+          {
+            "name": "red_flag_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "仅返回安全红旗记录",
+              "default": false,
+              "title": "Red Flag Only"
+            },
+            "description": "仅返回安全红旗记录"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditTraceListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/traces/{trace_id}": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Get Audit Trace",
+        "description": "按 trace_id 查询单次医疗问答的完整审计快照。",
+        "operationId": "get_audit_trace_api_health_traces__trace_id__get",
+        "parameters": [
+          {
+            "name": "trace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditTraceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/report/upload": {
+      "post": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Upload Report",
+        "operationId": "upload_report_api_health_report_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_report_api_health_report_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalReportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/report/{report_id}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Get Report",
+        "operationId": "get_report_api_health_report__report_id__get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicalReportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Delete Report",
+        "operationId": "delete_report_api_health_report__report_id__delete",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/report/{report_id}/metrics": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Get Report Metrics",
+        "operationId": "get_report_metrics_api_health_report__report_id__metrics_get",
+        "parameters": [
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MetricRecord"
+                  },
+                  "title": "Response Get Report Metrics Api Health Report  Report Id  Metrics Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/reports": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "List Reports",
+        "operationId": "list_reports_api_health_reports_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MedicalReportResponse"
+                  },
+                  "title": "Response List Reports Api Health Reports Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/metric/trend": {
+      "get": {
+        "tags": [
+          "Metric"
+        ],
+        "summary": "Get Metric Trend",
+        "description": "获取指标趋势分析。\n\nArgs:\n    patient_id: 患者ID\n    metric_name: 指标名称\n    days: 查询天数范围\n\nReturns:\n    指标趋势数据",
+        "operationId": "get_metric_trend_api_health_metric_trend_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "metric_name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "指标名称，如空腹血糖",
+              "title": "Metric Name"
+            },
+            "description": "指标名称，如空腹血糖"
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "查询天数范围",
+              "default": 90,
+              "title": "Days"
+            },
+            "description": "查询天数范围"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/metric/search": {
+      "get": {
+        "tags": [
+          "Metric"
+        ],
+        "summary": "Search Metrics",
+        "description": "搜索指标记录。\n\nArgs:\n    patient_id: 患者ID\n    keyword: 搜索关键词（指标名称）\n    department: 科室过滤\n    abnormal_only: 只返回异常指标\n    limit: 返回数量\n\nReturns:\n    指标列表",
+        "operationId": "search_metrics_api_health_metric_search_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Keyword"
+            }
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "name": "abnormal_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Abnormal Only"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/metric/anomalies": {
+      "get": {
+        "tags": [
+          "Metric"
+        ],
+        "summary": "Get Anomalies",
+        "description": "获取患者异常指标汇总。\n\nArgs:\n    patient_id: 患者ID\n    days: 查询天数范围\n\nReturns:\n    异常指标列表",
+        "operationId": "get_anomalies_api_health_metric_anomalies_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "查询天数范围",
+              "default": 30,
+              "title": "Days"
+            },
+            "description": "查询天数范围"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/query": {
+      "post": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Query Knowledge Graph",
+        "description": "通用知识图谱查询。\n\n根据实体名称查询相关信息。\n\nArgs:\n    entity: 实体名称\n    limit: 返回结果数量\n\nReturns:\n    实体相关信息",
+        "operationId": "query_knowledge_graph_api_health_kg_query_post",
+        "parameters": [
+          {
+            "name": "entity",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "实体名称",
+              "title": "Entity"
+            },
+            "description": "实体名称"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "返回结果数量",
+              "default": 10,
+              "title": "Limit"
+            },
+            "description": "返回结果数量"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/symptoms/{disease}": {
+      "get": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Get Disease Symptoms",
+        "description": "查询疾病相关症状。\n\nArgs:\n    disease: 疾病名称\n\nReturns:\n    相关症状列表",
+        "operationId": "get_disease_symptoms_api_health_kg_symptoms__disease__get",
+        "parameters": [
+          {
+            "name": "disease",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "疾病名称",
+              "title": "Disease"
+            },
+            "description": "疾病名称"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/drugs/{disease}": {
+      "get": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Get Disease Drugs",
+        "description": "查询疾病相关药品。\n\nArgs:\n    disease: 疾病名称\n\nReturns:\n    相关药品列表",
+        "operationId": "get_disease_drugs_api_health_kg_drugs__disease__get",
+        "parameters": [
+          {
+            "name": "disease",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "疾病名称",
+              "title": "Disease"
+            },
+            "description": "疾病名称"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/examinations/{disease}": {
+      "get": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Get Disease Examinations",
+        "description": "查询疾病相关检查项目。\n\nArgs:\n    disease: 疾病名称\n\nReturns:\n    相关检查项目列表",
+        "operationId": "get_disease_examinations_api_health_kg_examinations__disease__get",
+        "parameters": [
+          {
+            "name": "disease",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "疾病名称",
+              "title": "Disease"
+            },
+            "description": "疾病名称"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/department/{symptom}": {
+      "get": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Get Symptom Department",
+        "description": "查询症状所属科室。\n\nArgs:\n    symptom: 症状名称\n\nReturns:\n    所属科室",
+        "operationId": "get_symptom_department_api_health_kg_department__symptom__get",
+        "parameters": [
+          {
+            "name": "symptom",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "症状名称",
+              "title": "Symptom"
+            },
+            "description": "症状名称"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/diagnosis": {
+      "post": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Find Diagnosis",
+        "description": "根据症状查找可能的疾病。\n\nArgs:\n    symptoms: 症状列表\n\nReturns:\n    可能的疾病列表",
+        "operationId": "find_diagnosis_api_health_kg_diagnosis_post",
+        "parameters": [
+          {
+            "name": "symptoms",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "症状列表",
+              "title": "Symptoms"
+            },
+            "description": "症状列表"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/kg/health": {
+      "get": {
+        "tags": [
+          "Knowledge Graph"
+        ],
+        "summary": "Kg Health Check",
+        "description": "知识图谱健康检查。\n\nReturns:\n    连接状态",
+        "operationId": "kg_health_check_api_health_kg_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/augment": {
+      "post": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Trigger Data Augmentation",
+        "description": "触发数据增强任务。",
+        "operationId": "trigger_data_augmentation_api_health_train_augment_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataAugmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataAugmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/augment/{task_id}": {
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Get Augment Status",
+        "description": "获取数据增强任务状态。",
+        "operationId": "get_augment_status_api_health_train_augment__task_id__get",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataAugmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/finetune": {
+      "post": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Trigger Finetune",
+        "description": "触发模型微调任务。",
+        "operationId": "trigger_finetune_api_health_train_finetune_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinetuneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinetuneResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/finetune/{task_id}": {
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Get Finetune Status",
+        "description": "获取微调任务状态。",
+        "operationId": "get_finetune_status_api_health_train_finetune__task_id__get",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinetuneResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/dpo": {
+      "post": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Trigger Dpo",
+        "description": "触发 DPO 训练任务。",
+        "operationId": "trigger_dpo_api_health_train_dpo_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DPORequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DPOResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/dpo/{task_id}": {
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Get Dpo Status",
+        "description": "获取 DPO 任务状态。",
+        "operationId": "get_dpo_status_api_health_train_dpo__task_id__get",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DPOResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/tasks": {
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "List Tasks",
+        "description": "列出所有持久化训练任务。",
+        "operationId": "list_tasks_api_health_train_tasks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health/train/task/{task_id}": {
+      "delete": {
+        "tags": [
+          "Training"
+        ],
+        "summary": "Cancel Task",
+        "description": "取消训练任务（同时触发取消信号并尝试中止排队任务）。",
+        "operationId": "cancel_task_api_health_train_task__task_id__delete",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditTraceListResponse": {
+        "properties": {
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/AuditTraceResponse"
+            },
+            "type": "array",
+            "title": "Traces"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "traces",
+          "count"
+        ],
+        "title": "AuditTraceListResponse"
+      },
+      "AuditTraceResponse": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "user_query": {
+            "type": "string",
+            "title": "User Query"
+          },
+          "routed_department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Routed Department"
+          },
+          "agent_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Used"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "human_review_required": {
+            "type": "boolean",
+            "title": "Human Review Required",
+            "default": false
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Level"
+          },
+          "stage_timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Stage Timings Ms"
+          },
+          "evidence_snapshot": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceItem"
+            },
+            "type": "array",
+            "title": "Evidence Snapshot"
+          },
+          "recursion_depth": {
+            "type": "integer",
+            "title": "Recursion Depth",
+            "default": 0
+          },
+          "evidence_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Score"
+          },
+          "contradictions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Contradictions"
+          },
+          "safety_passed": {
+            "type": "boolean",
+            "title": "Safety Passed",
+            "default": true
+          },
+          "safety_red_flag": {
+            "type": "boolean",
+            "title": "Safety Red Flag",
+            "default": false
+          },
+          "safety_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Safety Warnings"
+          },
+          "stream_mode": {
+            "type": "boolean",
+            "title": "Stream Mode",
+            "default": false
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace_id",
+          "user_query"
+        ],
+        "title": "AuditTraceResponse"
+      },
+      "Body_upload_report_api_health_report_upload_post": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Patient Id",
+            "description": "患者 ID（必填，非空）"
+          },
+          "report_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Type"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "file"
+        ],
+        "title": "Body_upload_report_api_health_report_upload_post"
+      },
+      "ChatRequest": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          },
+          "include_history": {
+            "type": "boolean",
+            "title": "Include History",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatRequest"
+      },
+      "ChatResponse": {
+        "properties": {
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          },
+          "department": {
+            "type": "string",
+            "title": "Department"
+          },
+          "agent_used": {
+            "type": "string",
+            "title": "Agent Used"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "intent_distribution": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intent Distribution"
+          },
+          "referenced_metrics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Referenced Metrics"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceItem"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "safety_check": {
+            "$ref": "#/components/schemas/SafetyCheckResult"
+          },
+          "feedback_info": {
+            "$ref": "#/components/schemas/FeedbackInfo"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "stage_timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Stage Timings Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reply",
+          "department",
+          "agent_used",
+          "safety_check",
+          "feedback_info"
+        ],
+        "title": "ChatResponse"
+      },
+      "DPORequest": {
+        "properties": {
+          "model_name": {
+            "type": "string",
+            "title": "Model Name",
+            "description": "参考模型名"
+          },
+          "dataset_path": {
+            "type": "string",
+            "title": "Dataset Path",
+            "description": "偏好数据集路径"
+          },
+          "output_dir": {
+            "type": "string",
+            "title": "Output Dir",
+            "description": "输出目录"
+          },
+          "beta": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Beta",
+            "description": "DPO温度参数",
+            "default": 0.1
+          },
+          "num_epochs": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Num Epochs",
+            "default": 3
+          },
+          "batch_size": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Batch Size",
+            "default": 4
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_name",
+          "dataset_path",
+          "output_dir"
+        ],
+        "title": "DPORequest",
+        "description": "DPO training request."
+      },
+      "DPOResponse": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "progress": {
+            "type": "number",
+            "title": "Progress"
+          },
+          "model_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "status",
+          "progress"
+        ],
+        "title": "DPOResponse",
+        "description": "DPO training response."
+      },
+      "DataAugmentRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "数据来源，pmc/literature/template"
+          },
+          "target_size": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Target Size",
+            "description": "目标数据集大小",
+            "default": 8000
+          },
+          "categories": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Categories",
+            "description": "类别过滤"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "DataAugmentRequest",
+        "description": "Data augmentation request."
+      },
+      "DataAugmentResponse": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id",
+            "description": "任务ID"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "任务状态"
+          },
+          "progress": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "default": 0
+          },
+          "output_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Path",
+            "description": "输出路径"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "status"
+        ],
+        "title": "DataAugmentResponse",
+        "description": "Data augmentation response."
+      },
+      "FeedbackInfo": {
+        "properties": {
+          "recursion_depth": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Recursion Depth",
+            "default": 0
+          },
+          "consistency_check": {
+            "type": "string",
+            "title": "Consistency Check",
+            "default": "PASS"
+          },
+          "evidence_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Score"
+          },
+          "contradictions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Contradictions"
+          }
+        },
+        "type": "object",
+        "title": "FeedbackInfo"
+      },
+      "FinetuneRequest": {
+        "properties": {
+          "model_name": {
+            "type": "string",
+            "title": "Model Name",
+            "description": "基础模型名"
+          },
+          "dataset_path": {
+            "type": "string",
+            "title": "Dataset Path",
+            "description": "数据集路径"
+          },
+          "output_dir": {
+            "type": "string",
+            "title": "Output Dir",
+            "description": "输出目录"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "微调方法，qlora/lora/sft",
+            "default": "qlora"
+          },
+          "lora_r": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Lora R",
+            "description": "LoRA rank",
+            "default": 64
+          },
+          "lora_alpha": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Lora Alpha",
+            "description": "LoRA alpha",
+            "default": 16
+          },
+          "learning_rate": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Learning Rate",
+            "default": 0.0002
+          },
+          "num_epochs": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Num Epochs",
+            "default": 3
+          },
+          "batch_size": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Batch Size",
+            "default": 4
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_name",
+          "dataset_path",
+          "output_dir"
+        ],
+        "title": "FinetuneRequest",
+        "description": "Fine-tuning request."
+      },
+      "FinetuneResponse": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "progress": {
+            "type": "number",
+            "title": "Progress"
+          },
+          "model_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "task_id",
+          "status",
+          "progress"
+        ],
+        "title": "FinetuneResponse",
+        "description": "Fine-tuning response."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "MedicalReportResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "report_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Type"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricRecord"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "patient_id",
+          "report_type",
+          "exam_date",
+          "department",
+          "metrics",
+          "created_at"
+        ],
+        "title": "MedicalReportResponse"
+      },
+      "MetricRecord": {
+        "properties": {
+          "metric_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Metric Name"
+          },
+          "metric_value": {
+            "type": "string",
+            "title": "Metric Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "reference_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Range"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "abnormal_flag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abnormal Flag"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox"
+          },
+          "bbox_normalized": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array",
+                "maxItems": 4,
+                "minItems": 4
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bbox Normalized"
+          },
+          "page_number": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Number"
+          },
+          "evidence_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Text"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric_name",
+          "metric_value"
+        ],
+        "title": "MetricRecord"
+      },
+      "ReferenceItem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "evidence type: vector, graph or report"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "content"
+        ],
+        "title": "ReferenceItem"
+      },
+      "RoutingRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "RoutingRequest"
+      },
+      "RoutingResponse": {
+        "properties": {
+          "routed_department": {
+            "type": "string",
+            "title": "Routed Department"
+          },
+          "intent_distribution": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Intent Distribution"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning"
+          },
+          "low_confidence": {
+            "type": "boolean",
+            "title": "Low Confidence",
+            "default": false
+          },
+          "human_review_required": {
+            "type": "boolean",
+            "title": "Human Review Required",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "routed_department",
+          "intent_distribution",
+          "confidence",
+          "reasoning"
+        ],
+        "title": "RoutingResponse"
+      },
+      "SafetyCheckResult": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "red_flag": {
+            "type": "boolean",
+            "title": "Red Flag",
+            "default": false
+          },
+          "critical": {
+            "type": "boolean",
+            "title": "Critical",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed"
+        ],
+        "title": "SafetyCheckResult"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

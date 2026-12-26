@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { Layout, Menu, Typography, Tag } from 'antd';
+import type { MenuProps } from 'antd';
 import {
   DashboardOutlined,
   UploadOutlined,
@@ -8,16 +10,24 @@ import {
   MessageOutlined,
   ApartmentOutlined,
 } from '@ant-design/icons';
-import Dashboard from './pages/Dashboard.jsx';
-import Upload from './pages/Upload.jsx';
-import Reports from './pages/Reports.jsx';
-import Metrics from './pages/Metrics.jsx';
-import Chat from './pages/Chat.jsx';
-import KnowledgeGraph from './pages/KnowledgeGraph.jsx';
+import Dashboard from './pages/Dashboard';
+import Upload from './pages/Upload';
+import Reports from './pages/Reports';
+import Metrics from './pages/Metrics';
+import Chat from './pages/Chat';
+import KnowledgeGraph from './pages/KnowledgeGraph';
 
 const { Sider, Header, Content } = Layout;
 
-const NAV_ITEMS = [
+type NavKey = 'dashboard' | 'upload' | 'reports' | 'metrics' | 'chat' | 'kg';
+
+interface NavItem {
+  key: NavKey;
+  label: string;
+  icon: ReactNode;
+}
+
+const NAV_ITEMS: NavItem[] = [
   { key: 'dashboard', label: '首页 / 概览', icon: <DashboardOutlined /> },
   { key: 'upload', label: '报告上传', icon: <UploadOutlined /> },
   { key: 'reports', label: '报告列表', icon: <FileTextOutlined /> },
@@ -27,18 +37,29 @@ const NAV_ITEMS = [
 ];
 
 export default function App() {
-  const [page, setPage] = useState('dashboard');
+  const [page, setPage] = useState<NavKey>('dashboard');
   const current = NAV_ITEMS.find((i) => i.key === page);
+
+  const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
+    setPage(key as NavKey);
+  };
 
   const renderPage = () => {
     switch (page) {
-      case 'dashboard': return <Dashboard />;
-      case 'upload': return <Upload />;
-      case 'reports': return <Reports />;
-      case 'metrics': return <Metrics />;
-      case 'chat': return <Chat />;
-      case 'kg': return <KnowledgeGraph />;
-      default: return <Dashboard />;
+      case 'dashboard':
+        return <Dashboard />;
+      case 'upload':
+        return <Upload />;
+      case 'reports':
+        return <Reports />;
+      case 'metrics':
+        return <Metrics />;
+      case 'chat':
+        return <Chat />;
+      case 'kg':
+        return <KnowledgeGraph />;
+      default:
+        return <Dashboard />;
     }
   };
 
@@ -55,8 +76,8 @@ export default function App() {
         <Menu
           mode="inline"
           selectedKeys={[page]}
-          onClick={({ key }) => setPage(key)}
-          items={NAV_ITEMS}
+          onClick={handleMenuClick}
+          items={NAV_ITEMS.map(({ key, label, icon }) => ({ key, label, icon }))}
           style={{ borderInlineEnd: 'none' }}
         />
       </Sider>
