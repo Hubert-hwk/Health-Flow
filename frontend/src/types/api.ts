@@ -31,6 +31,30 @@ export interface DeleteReportResponse {
   report_id?: number;
 }
 
+export interface TrainingTaskItem {
+  task_id: string;
+  task_type: string;
+  status: string;
+  progress: number;
+  params?: Record<string, unknown> | null;
+  output_path?: string | null;
+  model_path?: string | null;
+  stats?: Record<string, unknown> | null;
+  error?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface TrainingTaskListResponse {
+  tasks: TrainingTaskItem[];
+  count: number;
+}
+
+export interface CancelTaskResponse {
+  message: string;
+  task_id: string;
+}
+
 export interface MetricAnomalyItem {
   metric_name: string;
   metric_value: string;

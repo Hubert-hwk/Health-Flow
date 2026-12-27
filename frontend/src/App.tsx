@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Layout, Menu, Typography, Tag } from 'antd';
+import { Layout, Menu, Spin, Typography, Tag } from 'antd';
 import type { MenuProps } from 'antd';
 import {
   DashboardOutlined,
@@ -9,17 +9,20 @@ import {
   LineChartOutlined,
   MessageOutlined,
   ApartmentOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
-import Dashboard from './pages/Dashboard';
-import Upload from './pages/Upload';
-import Reports from './pages/Reports';
-import Metrics from './pages/Metrics';
-import Chat from './pages/Chat';
-import KnowledgeGraph from './pages/KnowledgeGraph';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Upload = lazy(() => import('./pages/Upload'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Metrics = lazy(() => import('./pages/Metrics'));
+const Chat = lazy(() => import('./pages/Chat'));
+const KnowledgeGraph = lazy(() => import('./pages/KnowledgeGraph'));
+const AuditAndTasks = lazy(() => import('./pages/AuditAndTasks'));
 
 const { Sider, Header, Content } = Layout;
 
-type NavKey = 'dashboard' | 'upload' | 'reports' | 'metrics' | 'chat' | 'kg';
+type NavKey = 'dashboard' | 'upload' | 'reports' | 'metrics' | 'chat' | 'kg' | 'audit';
 
 interface NavItem {
   key: NavKey;
@@ -34,6 +37,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: 'metrics', label: '指标分析', icon: <LineChartOutlined /> },
   { key: 'chat', label: '智能问答', icon: <MessageOutlined /> },
   { key: 'kg', label: '知识图谱', icon: <ApartmentOutlined /> },
+  { key: 'audit', label: '审计与任务', icon: <AuditOutlined /> },
 ];
 
 export default function App() {
@@ -58,6 +62,8 @@ export default function App() {
         return <Chat />;
       case 'kg':
         return <KnowledgeGraph />;
+      case 'audit':
+        return <AuditAndTasks />;
       default:
         return <Dashboard />;
     }
@@ -96,7 +102,17 @@ export default function App() {
           </Typography.Title>
           <Tag color="blue" style={{ marginRight: 0 }}>后端服务：localhost:8080</Tag>
         </Header>
-        <Content style={{ padding: 24 }}>{renderPage()}</Content>
+        <Content style={{ padding: 24 }}>
+          <Suspense
+            fallback={
+              <div style={{ display: 'flex', justifyContent: 'center', padding: 64 }}>
+                <Spin size="large" />
+              </div>
+            }
+          >
+            {renderPage()}
+          </Suspense>
+        </Content>
       </Layout>
     </Layout>
   );

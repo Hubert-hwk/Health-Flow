@@ -5,6 +5,7 @@
 import type {
   AuditTraceListResponse,
   AuditTraceResponse,
+  CancelTaskResponse,
   ChatRequest,
   ChatResponse,
   ChatStreamCallbacks,
@@ -21,6 +22,7 @@ import type {
   RoutingRequest,
   RoutingResponse,
   SafetyCheckResult,
+  TrainingTaskListResponse,
 } from './types/api';
 
 const BASE = '/api';
@@ -259,3 +261,13 @@ export const getAuditTrace = (traceId: string): Promise<AuditTraceResponse> =>
 
 export const kgDepartment = (symptom: string): Promise<KgDepartmentResponse> =>
   request<KgDepartmentResponse>(`/health/kg/department/${encodeURIComponent(symptom)}`);
+
+/* ---------------- 训练任务 ---------------- */
+
+export const getTrainingTasks = (): Promise<TrainingTaskListResponse> =>
+  request<TrainingTaskListResponse>('/health/train/tasks');
+
+export const cancelTrainingTask = (taskId: string): Promise<CancelTaskResponse> =>
+  request<CancelTaskResponse>(`/health/train/task/${encodeURIComponent(taskId)}`, {
+    method: 'DELETE',
+  });
