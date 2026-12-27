@@ -1,5 +1,6 @@
 """LLM client封装，集成vLLM推理."""
 
+import json
 from typing import Any, Dict, Iterator, List, Optional, Union
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
 from langchain_openai import ChatOpenAI
@@ -185,7 +186,6 @@ class vLLMClient(LLMClient):
             max_tokens=self.max_tokens,
         )
 
-        import json
         content = response.choices[0].message.content
         if json_schema:
             try:

@@ -209,7 +209,7 @@ Safe回答：
                     return data
                 elif isinstance(data, dict):
                     return [data]
-            except:
+            except (json.JSONDecodeError, ValueError):
                 pass
         except Exception as e:
             logger.warning(f"JSON解析异常: {e}")

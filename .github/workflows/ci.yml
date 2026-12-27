@@ -16,6 +16,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -e ".[dev]"
+      - run: ruff check --select F821,E722 app tests
       - run: pytest -q
       - run: python scripts/run_eval.py
 
@@ -33,4 +34,5 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build

@@ -250,10 +250,10 @@ JSON 格式：
 
     def _render_pdf_to_images(self, pdf_bytes: bytes, dpi: int = 144) -> List[bytes]:
         try:
-            import fitz
+            import pymupdf
 
-            document = fitz.open(stream=pdf_bytes, filetype="pdf")
-            matrix = fitz.Matrix(dpi / 72, dpi / 72)
+            document = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+            matrix = pymupdf.Matrix(dpi / 72, dpi / 72)
             images = [page.get_pixmap(matrix=matrix).tobytes("png") for page in document]
             document.close()
             return images
