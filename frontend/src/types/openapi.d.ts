@@ -317,6 +317,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/health/metric/subclinical": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Subclinical Trends
+         * @description 检测同一患者跨年/多次体检中连续单调上升或下降的隐性趋势预警（含同义词归一化）。
+         */
+        get: operations["get_subclinical_trends_api_health_metric_subclinical_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health/kg/query": {
         parameters: {
             query?: never;
@@ -491,6 +511,110 @@ export interface paths {
          *         连接状态
          */
         get: operations["kg_health_check_api_health_kg_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Profiles
+         * @description 列出所有家庭成员档案（同时兼容已有历史报告中未显式建档的 patient_id）。
+         */
+        get: operations["list_profiles_api_health_profiles_get"];
+        put?: never;
+        /**
+         * Upsert Profile
+         * @description 新建或更新家庭成员档案。
+         */
+        post: operations["upsert_profile_api_health_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/profiles/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Profile
+         * @description 删除家庭成员档案（保留底层历史报告记录，避免误删体检原件）。
+         */
+        delete: operations["delete_profile_api_health_profiles__member_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/demo/seed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seed Demo Profiles
+         * @description 一键导入内置 3 年脱敏示范档案（幂等）。
+         */
+        post: operations["seed_demo_profiles_api_health_demo_seed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/profiles/{member_id}/visit-brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Visit Brief
+         * @description 一键生成 1 页纸就诊沟通简报（30 秒医生摘要 + 建议向医生提问的 5 个问题）。
+         */
+        get: operations["get_visit_brief_api_health_profiles__member_id__visit_brief_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/health/profiles/{member_id}/export-redacted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Redacted Export
+         * @description 导出 PII 隐私脱敏后的个人健康档案摘要。
+         */
+        get: operations["get_redacted_export_api_health_profiles__member_id__export_redacted_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -884,6 +1008,75 @@ export interface components {
              * @description 输出路径
              */
             output_path?: string | null;
+        };
+        /** FamilyMemberCreate */
+        FamilyMemberCreate: {
+            /**
+             * Member Id
+             * @description 成员唯一标识（兼容 patient_id）
+             */
+            member_id: string;
+            /**
+             * Name
+             * @description 显示名称，如 本人 / 爸爸 / 妈妈
+             */
+            name: string;
+            /**
+             * Relation
+             * @description 家庭关系
+             * @default 本人
+             */
+            relation: string;
+            /** Sex */
+            sex?: string | null;
+            /** Birth Year */
+            birth_year?: number | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** FamilyMemberSummary */
+        FamilyMemberSummary: {
+            /** Member Id */
+            member_id: string;
+            /** Name */
+            name: string;
+            /** Relation */
+            relation: string;
+            /** Sex */
+            sex?: string | null;
+            /** Birth Year */
+            birth_year?: number | null;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Is Demo
+             * @default false
+             */
+            is_demo: boolean;
+            /**
+             * Report Count
+             * @default 0
+             */
+            report_count: number;
+            /** Latest Exam Date */
+            latest_exam_date?: string | null;
+            /**
+             * Latest Anomaly Count
+             * @default 0
+             */
+            latest_anomaly_count: number;
+            /**
+             * Subclinical Alert Count
+             * @default 0
+             */
+            subclinical_alert_count: number;
+        };
+        /** FamilyProfileListResponse */
+        FamilyProfileListResponse: {
+            /** Profiles */
+            profiles: components["schemas"]["FamilyMemberSummary"][];
+            /** Count */
+            count: number;
         };
         /** FeedbackInfo */
         FeedbackInfo: {
@@ -1626,6 +1819,39 @@ export interface operations {
             };
         };
     };
+    get_subclinical_trends_api_health_metric_subclinical_get: {
+        parameters: {
+            query: {
+                patient_id: string;
+                /** @description 查询天数范围（默认近 4 年用于跨年趋势识别） */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     query_knowledge_graph_api_health_kg_query_post: {
         parameters: {
             query: {
@@ -1836,6 +2062,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    list_profiles_api_health_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyProfileListResponse"];
+                };
+            };
+        };
+    };
+    upsert_profile_api_health_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyMemberCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyMemberSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_profile_api_health_profiles__member_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seed_demo_profiles_api_health_demo_seed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_visit_brief_api_health_profiles__member_id__visit_brief_get: {
+        parameters: {
+            query?: {
+                /** @description 可选：本次就诊主诉或关注点 */
+                chief_complaint?: string | null;
+            };
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_redacted_export_api_health_profiles__member_id__export_redacted_get: {
+        parameters: {
+            query?: {
+                /** @description 导出格式：markdown 或 json */
+                fmt?: string;
+            };
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

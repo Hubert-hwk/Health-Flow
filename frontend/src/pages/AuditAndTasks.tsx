@@ -25,6 +25,7 @@ import {
   StopOutlined,
 } from '@ant-design/icons';
 import { cancelTrainingTask, getAuditTraces, getTrainingTasks } from '../api';
+import { useProfiles } from '../context/ProfileContext';
 import type { AuditTraceResponse, ReferenceItem, TrainingTaskItem } from '../types/api';
 
 const TASK_STATUS_COLOR: Record<string, string> = {
@@ -43,9 +44,14 @@ const TASK_STATUS_COLOR: Record<string, string> = {
 };
 
 export default function AuditAndTasks() {
+  const { activeMemberId } = useProfiles();
   // 审计追踪状态
-  const [patientId, setPatientId] = useState('');
+  const [patientId, setPatientId] = useState(activeMemberId);
   const [redFlagOnly, setRedFlagOnly] = useState(false);
+
+  useEffect(() => {
+    setPatientId(activeMemberId);
+  }, [activeMemberId]);
   const [traces, setTraces] = useState<AuditTraceResponse[]>([]);
   const [traceLoading, setTraceLoading] = useState(false);
   const [traceError, setTraceError] = useState('');

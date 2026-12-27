@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
@@ -17,6 +17,7 @@ import {
 import type { TableColumnsType, UploadFile } from 'antd';
 import { InboxOutlined, ReloadOutlined } from '@ant-design/icons';
 import { uploadReport } from '../api';
+import { useProfiles } from '../context/ProfileContext';
 import type { MedicalReportResponse, MetricRecord } from '../types/api';
 
 const REPORT_TYPES = ['体检', '门诊', '住院', '其他'] as const;
@@ -50,11 +51,18 @@ const METRIC_COLUMNS: TableColumnsType<MetricRecord> = [
 ];
 
 export default function UploadPage() {
+  const { activeMemberId, refreshProfiles } = useProfiles();
   const [form] = Form.useForm<UploadFormValues>();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const [result, setResult] = useState<MedicalReportResponse | null>(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (activeMemberId) {
+      form.setFieldValue('patient_id', activeMemberId);
+    }
+  }, [activeMemberId, form]);
 
   const handleUpload = async () => {
     const values = await form.validateFields().catch(() => null);
@@ -77,6 +85,7 @@ export default function UploadPage() {
       const data = await uploadReport(formData);
       setResult(data);
       message.success('报告解析成功');
+      void refreshProfiles(values.patient_id.trim());
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg);

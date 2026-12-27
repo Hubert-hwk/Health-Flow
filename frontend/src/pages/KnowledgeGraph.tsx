@@ -94,7 +94,11 @@ export default function KnowledgeGraph() {
             <Descriptions.Item label="建议科室">
               <Tag color="blue">{result.department}</Tag>
             </Descriptions.Item>
-            <Descriptions.Item label="数据来源">{result.source || '—'}</Descriptions.Item>
+            <Descriptions.Item label="数据来源">
+              <Tag color={result.source === 'local_kg' ? 'green' : 'geekblue'}>
+                {result.source === 'local_kg' ? '本地内置医学图谱（零依赖）' : result.source || '—'}
+              </Tag>
+            </Descriptions.Item>
           </Descriptions>
         </Card>
       )}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   Button,
@@ -18,6 +18,7 @@ import type { TableColumnsType } from 'antd';
 import { DeleteOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
 import { getReports, getReport, getReportMetrics, deleteReport } from '../api';
 import EvidencePreview from '../components/EvidencePreview';
+import { useProfiles } from '../context/ProfileContext';
 import { abnormalTag } from './Upload';
 import type { MedicalReportResponse, MetricRecord, ReportMetricRow } from '../types/api';
 
@@ -27,6 +28,7 @@ interface ReportSearchValues {
 }
 
 export default function Reports() {
+  const { activeMemberId, refreshProfiles } = useProfiles();
   const [form] = Form.useForm<ReportSearchValues>();
   const [reports, setReports] = useState<MedicalReportResponse[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,7 +40,7 @@ export default function Reports() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [activeMetricKey, setActiveMetricKey] = useState<string | null>(null);
 
-  const search = async (values: ReportSearchValues) => {
+  const search = useCallback(async (values: ReportSearchValues) => {
     const pid = (values?.patient_id || '').trim();
     if (!pid) {
       setError('请填写患者编号');
@@ -58,7 +60,14 @@ export default function Reports() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (activeMemberId) {
+      form.setFieldValue('patient_id', activeMemberId);
+      void search({ patient_id: activeMemberId });
+    }
+  }, [activeMemberId, form, search]);
 
   const openDetail = async (report: MedicalReportResponse) => {
     setDetailOpen(true);
@@ -86,6 +95,7 @@ export default function Reports() {
       message.success(data?.message || '报告已删除');
       setReports((prev) => (prev || []).filter((r) => r.id !== reportId));
       if (detail?.id === reportId) setDetailOpen(false);
+      void refreshProfiles();
     } catch (err) {
       message.error(err instanceof Error ? err.message : String(err));
     }

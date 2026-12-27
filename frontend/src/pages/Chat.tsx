@@ -21,6 +21,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import { chat, chatStream, routeQuery } from '../api';
+import { useProfiles } from '../context/ProfileContext';
 import type {
   ChatRequest,
   ChatResponse,
@@ -62,9 +63,16 @@ function pickTopIntent(distribution?: Record<string, number> | null): [string, n
 }
 
 export default function Chat() {
+  const { activeMemberId } = useProfiles();
   const [input, setInput] = useState('');
-  const [patientId, setPatientId] = useState('');
+  const [patientId, setPatientId] = useState(activeMemberId);
   const [messages, setMessages] = useState<ChatItem[]>([]);
+
+  useEffect(() => {
+    if (activeMemberId) {
+      setPatientId(activeMemberId);
+    }
+  }, [activeMemberId]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 

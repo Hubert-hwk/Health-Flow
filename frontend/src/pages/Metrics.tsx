@@ -18,6 +18,7 @@ import type { TableColumnsType } from 'antd';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { SearchOutlined } from '@ant-design/icons';
 import { getMetricAnomalies, getMetricTrend, getMetricSearch } from '../api';
+import { useProfiles } from '../context/ProfileContext';
 import { abnormalTag } from './Upload';
 import type {
   MetricAnomaliesResponse,
@@ -29,8 +30,15 @@ import type {
 const SEVERITY_COLOR: Record<string, string> = { 高: 'red', 中: 'orange', 低: 'default' };
 
 export default function Metrics() {
-  const [patientId, setPatientId] = useState('');
-  const [days, setDays] = useState(90);
+  const { activeMemberId } = useProfiles();
+  const [patientId, setPatientId] = useState(activeMemberId);
+  const [days, setDays] = useState(1095);
+
+  useEffect(() => {
+    if (activeMemberId) {
+      setPatientId(activeMemberId);
+    }
+  }, [activeMemberId]);
 
   // 异常指标
   const [anomalies, setAnomalies] = useState<MetricAnomaliesResponse | null>(null);
@@ -182,8 +190,8 @@ export default function Metrics() {
           >
             <Radio.Button value={30}>近 30 天</Radio.Button>
             <Radio.Button value={90}>近 90 天</Radio.Button>
-            <Radio.Button value={180}>近 180 天</Radio.Button>
-            <Radio.Button value={365}>近 365 天</Radio.Button>
+            <Radio.Button value={365}>近 1 年</Radio.Button>
+            <Radio.Button value={1095}>近 3 年</Radio.Button>
           </Radio.Group>
         </Space>
       </Card>

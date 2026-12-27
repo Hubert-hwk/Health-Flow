@@ -24,6 +24,95 @@ export interface ReadyResponse {
   database: string;
   milvus: string;
   neo4j: string;
+  local_rag?: string;
+  local_kg?: string;
+}
+
+export interface FamilyMemberSummary {
+  member_id: string;
+  name: string;
+  relation: string;
+  sex?: string | null;
+  birth_year?: number | null;
+  notes?: string | null;
+  is_demo: boolean;
+  report_count: number;
+  latest_exam_date?: string | null;
+  latest_anomaly_count: number;
+  subclinical_alert_count: number;
+}
+
+export interface FamilyProfileListResponse {
+  profiles: FamilyMemberSummary[];
+  count: number;
+}
+
+export interface FamilyMemberCreatePayload {
+  member_id: string;
+  name: string;
+  relation?: string;
+  sex?: string;
+  birth_year?: number;
+  notes?: string;
+}
+
+export interface DemoSeedResponse {
+  seeded: boolean;
+  created_members: number;
+  created_reports: number;
+  demo_member_ids: string[];
+  message: string;
+}
+
+export interface SubclinicalAlert {
+  metric_name: string;
+  direction: 'rising' | 'falling';
+  points: number;
+  values: number[];
+  dates: string[];
+  unit?: string | null;
+  reference_range?: string | null;
+  change_percent: number;
+  currently_abnormal: boolean;
+  alert_level: 'high' | 'watch';
+  message: string;
+}
+
+export interface SubclinicalTrendsResponse {
+  patient_id: string;
+  alerts: SubclinicalAlert[];
+  count: number;
+}
+
+export interface DoctorVisitBriefResponse {
+  patient_id: string;
+  generated_at: string;
+  suggested_department: string;
+  triage: {
+    department: string;
+    confidence: number;
+    human_review_required: boolean;
+    reasoning: string;
+  };
+  latest_anomalies: Array<{
+    canonical_name: string;
+    metric_value: string;
+    unit: string;
+    reference_range: string;
+    abnormal_flag: string;
+  }>;
+  subclinical_trends: SubclinicalAlert[];
+  questions_for_doctor: string[];
+  markdown: string;
+  safety_passed: boolean;
+}
+
+export interface RedactedExportResponse {
+  patient_id: string;
+  format: 'markdown' | 'json';
+  redacted: boolean;
+  markdown: string;
+  data: Record<string, unknown>;
 }
 
 export interface DeleteReportResponse {

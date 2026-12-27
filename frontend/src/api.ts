@@ -11,6 +11,11 @@ import type {
   ChatStreamCallbacks,
   ChatStreamEvent,
   DeleteReportResponse,
+  DemoSeedResponse,
+  DoctorVisitBriefResponse,
+  FamilyMemberCreatePayload,
+  FamilyMemberSummary,
+  FamilyProfileListResponse,
   HealthResponse,
   KgDepartmentResponse,
   MedicalReportResponse,
@@ -18,10 +23,12 @@ import type {
   MetricSearchResponse,
   MetricTrendResponse,
   ReadyResponse,
+  RedactedExportResponse,
   ReportMetricRow,
   RoutingRequest,
   RoutingResponse,
   SafetyCheckResult,
+  SubclinicalTrendsResponse,
   TrainingTaskListResponse,
 } from './types/api';
 
@@ -271,3 +278,49 @@ export const cancelTrainingTask = (taskId: string): Promise<CancelTaskResponse> 
   request<CancelTaskResponse>(`/health/train/task/${encodeURIComponent(taskId)}`, {
     method: 'DELETE',
   });
+
+/* ---------------- 家庭成员档案、Demo 与就诊简报 ---------------- */
+
+export const getProfiles = (): Promise<FamilyProfileListResponse> =>
+  request<FamilyProfileListResponse>('/health/profiles');
+
+export const upsertProfile = (payload: FamilyMemberCreatePayload): Promise<FamilyMemberSummary> =>
+  request<FamilyMemberSummary>('/health/profiles', jsonOptions('POST', payload));
+
+export const deleteProfile = (memberId: string): Promise<{ message: string; member_id: string }> =>
+  request<{ message: string; member_id: string }>(`/health/profiles/${encodeURIComponent(memberId)}`, {
+    method: 'DELETE',
+  });
+
+export const seedDemoProfiles = (): Promise<DemoSeedResponse> =>
+  request<DemoSeedResponse>('/health/demo/seed', { method: 'POST' });
+
+export function getVisitBrief(
+  memberId: string,
+  chiefComplaint?: string,
+): Promise<DoctorVisitBriefResponse> {
+  const params = new URLSearchParams();
+  if (chiefComplaint && chiefComplaint.trim()) params.set('chief_complaint', chiefComplaint.trim());
+  const qs = params.toString();
+  return request<DoctorVisitBriefResponse>(
+    `/health/profiles/${encodeURIComponent(memberId)}/visit-brief${qs ? `?${qs}` : ''}`,
+  );
+}
+
+export function getRedactedExport(
+  memberId: string,
+  fmt: 'markdown' | 'json' = 'markdown',
+): Promise<RedactedExportResponse> {
+  const params = new URLSearchParams({ fmt });
+  return request<RedactedExportResponse>(
+    `/health/profiles/${encodeURIComponent(memberId)}/export-redacted?${params.toString()}`,
+  );
+}
+
+export function getSubclinicalTrends(
+  patientId: string,
+  days = 1460,
+): Promise<SubclinicalTrendsResponse> {
+  const params = new URLSearchParams({ patient_id: patientId, days: String(days) });
+  return request<SubclinicalTrendsResponse>(`/health/metric/subclinical?${params.toString()}`);
+}
