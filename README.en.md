@@ -2,10 +2,10 @@
 
 # 🏥 HealthFlow
 
-**Multimodal medical-assistant system for health-check reports — parsing, triage, evidence retrieval, safe Q&A**
+**Local-First Personal Health OS & MCP Server — coordinate-aware report parsing, longitudinal drift alerts, doctor visit briefs, and safe medical Q&A**
 
-> Coordinate-aware parsing ｜ Dynamic triage routing ｜ Specialist agents ｜ Hybrid GraphRAG ｜ Self-correction ｜ Safety guardrails
-> Turns "document understanding → structured metrics → triage → evidence-backed answers" into one auditable pipeline
+> Zero-infra Local GraphRAG ｜ Family profiles ｜ 8 MCP tools + Resources & Prompts ｜ Coordinate-aware parsing ｜ Subclinical drift alerts ｜ Safety guardrails
+> 100% local SQLite privacy — works both as a standalone TypeScript health workbench and as a Personal Health MCP brain for Claude / Cursor / Antigravity
 
 [![GitHub stars](https://img.shields.io/github/stars/Hubert-hwk/Health-Flow?style=for-the-badge&logo=github&color=ffd166)](https://github.com/Hubert-hwk/Health-Flow)
 [![repo size](https://img.shields.io/github/repo-size/Hubert-hwk/Health-Flow?style=for-the-badge&color=118ab2)](https://github.com/Hubert-hwk/Health-Flow)
@@ -27,9 +27,11 @@ Health-check reports are painful: **too many metrics, unclear which department t
 | Web answers are not trustworthy or traceable | **Hybrid GraphRAG**: Milvus dense retrieval + Neo4j medical graph fused with weighted reciprocal-rank fusion; answers must cite `[V-*]`/`[G-*]` evidence ids |
 | Multi-turn answers contradict each other | **Self-Correction**: consistency checks over history, numeric values, conclusions and evidence coverage with bounded recursion; degrades to a conservative hint when unresolved |
 | LLMs hallucinate dosages and diagnoses | **Safety guardrails**: rule-based blocking for dosages (including Chinese phrasing like 「每次一片」「早晚各半片」), explicit diagnoses, single-metric conclusions and missing emergency care advice; blocked output is never returned verbatim |
-| "I have no MySQL/Milvus/Neo4j/GPU — it won't run" | **Graceful degradation**: SQLite out of the box for dev; model serving, vector store and knowledge graph are all optional and the API still starts with explicit fallbacks |
+| "I have no MySQL/Milvus/Neo4j/GPU — it won't run" | **Local-First zero-infra engine**: built-in SQLite local vector/lexical retrieval + embedded medical ontology; runs full GraphRAG, 3-year anonymized demo seed, and BBox highlights with zero external services |
+| Hospitals use different lab names and single snapshots miss slow deterioration | **Synonym normalization & subclinical drift**: unifies aliases (`GLU` / `FBG` / `空腹血糖`), flags monotonic 3-year drift even inside normal bounds, and generates a 1-page **Doctor Visit Brief** + **PII-redacted export** |
+| I want my existing desktop AI agent to query my family health history | **First-class MCP Server (`healthflow-mcp`)**: 8 tools + Resources + Prompts ready for Claude Desktop, Cursor, Antigravity, and Smithery (`smithery.yaml`) |
 
-**Runs fully locally, dependencies are optional, and every answer is evidence-auditable.**
+**100% local privacy, zero-infra full features, MCP-native, and every answer is evidence-auditable.**
 
 ---
 

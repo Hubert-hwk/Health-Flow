@@ -1,0 +1,33 @@
+# Smithery / MCP Registry configuration for HealthFlow Local-First Medical MCP Server
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      databaseUrl:
+        type: string
+        default: "sqlite:///./data/healthflow.db"
+        description: "Local SQLite or SQLAlchemy database URL for personal health records."
+      llmBaseUrl:
+        type: string
+        default: ""
+        description: "Optional OpenAI-compatible LLM endpoint (e.g. Ollama / DeepSeek / OpenAI)."
+      llmApiKey:
+        type: string
+        default: ""
+        description: "Optional API key for the LLM endpoint."
+      llmModel:
+        type: string
+        default: "qwen2.5-7b-instruct"
+        description: "Optional LLM model name."
+  commandFunction: |-
+    (config) => ({
+      command: "healthflow-mcp",
+      args: [],
+      env: {
+        DATABASE_URL: config.databaseUrl || "sqlite:///./data/healthflow.db",
+        ...(config.llmBaseUrl ? { LLM_BASE_URL: config.llmBaseUrl } : {}),
+        ...(config.llmApiKey ? { LLM_API_KEY: config.llmApiKey } : {}),
+        ...(config.llmModel ? { LLM_MODEL: config.llmModel } : {}),
+      }
+    })

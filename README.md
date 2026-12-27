@@ -2,10 +2,10 @@
 
 # 🏥 HealthFlow
 
-**体检报告理解 · 智能分诊 · 证据检索 · 安全问答 —— 多模态医疗辅助系统**
+**Local-First 个人/家庭健康 OS & MCP Server —— 体检报告理解 · 跨年趋势预警 · 就医简报 · 证据检索 · 安全问答**
 
-> 坐标感知解析 ｜ 动态分诊路由 ｜ 专科 Agent ｜ 混合 GraphRAG ｜ Self-Correction ｜ 安全护栏
-> 面向体检报告与医疗单据 —— 把「单据理解 → 结构化指标 → 分诊 → 证据回答」串成一条可审计的工程闭环
+> 零外部依赖满血 GraphRAG ｜ 家庭成员档案 ｜ 8 大 MCP 工具 ｜ 坐标感知解析 ｜ 跨年亚健康预警 ｜ 就医沟通简报 ｜ 安全护栏
+> 数据 100% 留存本地 SQLite —— 既是开箱即用的个人健康工作台，也是 Claude / Cursor / Antigravity 的个人医疗记忆大脑
 
 [![GitHub stars](https://img.shields.io/github/stars/Hubert-hwk/Health-Flow?style=for-the-badge&logo=github&color=ffd166)](https://github.com/Hubert-hwk/Health-Flow)
 [![repo size](https://img.shields.io/github/repo-size/Hubert-hwk/Health-Flow?style=for-the-badge&color=118ab2)](https://github.com/Hubert-hwk/Health-Flow)
@@ -27,9 +27,11 @@
 | 网上搜索答案不可信、来源不可考 | **混合 GraphRAG**：Milvus 向量检索 + Neo4j 医学图谱加权 RRF 融合，回答强制绑定 `[V-*]`/`[G-*]` 证据编号，来源可回溯 |
 | 多轮对话前后说法互相矛盾 | **Self-Correction**：对话历史、指标数值、结论冲突、证据引用四重校验，有上限递归修正，查不出就保守提示 |
 | 医疗大模型一本正经地胡诌剂量/诊断 | **安全护栏**：剂量（含「每次一片」「早晚各半片」等中文表述）、明确诊断、单一指标下结论、危急症状提示规则全部拦截，阻断输出不原样返回 |
-| 没有 MySQL/Milvus/Neo4j/GPU 就跑不起来 | **可选依赖降级**：开发环境 SQLite 开箱即用，模型服务、向量库、图谱全部可选，缺失时接口照常启动并返回降级结果 |
+| 没有 MySQL/Milvus/Neo4j/GPU 就跑不起来 | **Local-First 零外部依赖满血版**：默认 SQLite + 本地轻量检索 + 内置医学图谱，无需部署任何外部数据库即可 100% 跑通 GraphRAG、趋势预警与坐标定位；一键导入 3 年脱敏示范档案 10 秒体验 |
+| 不同医院指标叫法不同、看不出多年隐性变化 | **同义词归一化 & 亚健康预警**：自动合并 `GLU / 空腹葡萄糖 / 空腹血糖` 等别名，识别「虽在正常范围但连续 3 年单调上升/下降」的隐性趋势；一键生成 1 页纸「就医沟通简报」与 PII 隐私脱敏摘要 |
+| 不想多开一个聊天框，想在自己的 AI 助手里查体检档案 | **一等公民 MCP Server (`healthflow-mcp`)**：内置 8 大工具 + Resources + Prompts，直接接入 Claude Desktop / Cursor / Antigravity，让常用 AI 拥有本地个人健康记忆 |
 
-**纯本地可跑、依赖可选、证据可审计** —— 体检报告理解 + 医疗辅助问答，一套就够了。
+**100% 本地隐私、零外部依赖满血运行、MCP 原生接入、证据全程可审计** —— 体检报告理解 + 家庭健康档案 + 就医副驾驶，一套就够了。
 
 ---
 
@@ -64,18 +66,25 @@ docker compose up -d                    # 启动后端 + 静态前端（http://l
 docker compose --profile full up -d     # 可选：同时拉起 Neo4j 图谱 + Ollama 本地大模型
 ```
 
-### 🔌 接入桌面 AI Agent（MCP Server）
+### 🔌 接入桌面 AI Agent（MCP Server — 一等公民）
+
+`pip install -e .` 后自动注册控制台命令 `healthflow-mcp`（支持 **8 大工具** + **Resources** + **Prompts**，详见 [docs/mcp-guide.md](docs/mcp-guide.md)）：
 
 ```json
 {
   "mcpServers": {
     "healthflow": {
-      "command": "/path/to/Health-Flow/.venv/bin/python",
-      "args": ["-m", "app.mcp_server"]
+      "command": "healthflow-mcp",
+      "args": [],
+      "env": {
+        "DATABASE_URL": "sqlite:///./data/healthflow.db"
+      }
     }
   }
 }
 ```
+
+> 内置工具：`list_family_profiles` · `list_medical_reports` · `import_medical_report` · `query_lab_trends`（含同义词归一化与亚健康预警）· `triage_symptom` · `generate_doctor_visit_brief`（1 页纸就医简报）· `export_redacted_summary`（PII 隐私脱敏导出）· `check_safety_guard`。
 
 ### 🛡️ 安全与分诊基准评测
 

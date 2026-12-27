@@ -57,6 +57,9 @@ dev = [
     "ruff>=0.1.0",
 ]
 
+[project.scripts]
+healthflow-mcp = "app.mcp_server:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
