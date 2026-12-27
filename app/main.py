@@ -82,6 +82,8 @@ async def readiness_check():
         "database": "ok" if db_ok else "unavailable",
         "milvus": "ok" if _milvus_probe(milvus) else "optional_unavailable",
         "neo4j": "ok" if _neo4j_probe(neo4j) else "optional_unavailable",
+        "local_rag": "ok" if db_ok else "unavailable",
+        "local_kg": "ok",
     }
 
 
@@ -101,12 +103,13 @@ def _neo4j_probe(client) -> bool:
         return False
 
 
-from app.api import chat, kg, metric, report, train  # noqa: E402
+from app.api import chat, kg, metric, profile, report, train  # noqa: E402
 
 app.include_router(chat.router, prefix="/api/health", tags=["Chat"])
 app.include_router(report.router, prefix="/api/health", tags=["Report"])
 app.include_router(metric.router, prefix="/api/health", tags=["Metric"])
 app.include_router(kg.router, prefix="/api/health", tags=["Knowledge Graph"])
+app.include_router(profile.router, prefix="/api/health", tags=["Family Profiles & Demo"])
 app.include_router(train.router, prefix="/api/health/train", tags=["Training"])
 
 # When built (e.g. inside Docker), serve frontend/dist without shadowing API routes.
