@@ -124,3 +124,34 @@ class AuditTrace(Base):
     safety_warnings = Column(JSON)
     stream_mode = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.now, index=True)
+
+
+class ReportChunk(Base):
+    """Local-First SQLite text/vector index chunk for zero-dependency RAG."""
+
+    __tablename__ = "report_chunks"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    report_id = Column(Integer, ForeignKey("medical_reports.id"), nullable=False, index=True)
+    patient_id = Column(String(64), nullable=False, index=True)
+    department = Column(String(64), nullable=True, index=True)
+    chunk_index = Column(Integer, nullable=False, default=0)
+    content = Column(Text, nullable=False)
+    embedding = Column(JSON, nullable=True)
+    created_at = Column(DateTime, default=datetime.now, index=True)
+
+
+class FamilyMember(Base):
+    """Local-First family profile space (compatible with patient_id)."""
+
+    __tablename__ = "family_members"
+
+    member_id = Column(String(64), primary_key=True)
+    name = Column(String(64), nullable=False)
+    relation = Column(String(32), nullable=False, default="本人")
+    sex = Column(String(16), nullable=True)
+    birth_year = Column(Integer, nullable=True)
+    notes = Column(Text, nullable=True)
+    is_demo = Column(Boolean, default=False, index=True)
+    created_at = Column(DateTime, default=datetime.now, index=True)
+    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import db_dependency
 from app.config import get_settings
+from app.data.local_vector import get_local_vector_store
 from app.data.milvus_client import get_milvus_client
 from app.data.models import MedicalReport as ReportModel, MetricRecord as MetricModel
 from app.model.embedding import get_embedding_client
@@ -121,6 +122,23 @@ async def upload_report(
     db.commit()
     db.refresh(report)
 
+    # Local-First zero-dependency chunk indexing (always available on SQLite)
+    summary_lines = [
+        f"{m.metric_name}: {m.metric_value} {m.unit or ''} (参考范围: {m.reference_range or '—'}, 状态: {m.abnormal_flag or 'N'})"
+        for m in parsed.metrics
+    ]
+    local_index_text = "\n".join(filter(None, [parsed.raw_text.strip(), "\n".join(summary_lines)])).strip()
+    if local_index_text:
+        try:
+            get_local_vector_store().index_report(
+                report_id=report.id,
+                patient_id=patient_id,
+                text=local_index_text,
+                department=department,
+            )
+        except Exception:
+            pass
+
     # Indexing is best-effort because Milvus is an optional service.  The SQL
     # report remains the source of truth when the vector service is offline.
     if parsed.raw_text.strip():
@@ -215,6 +233,10 @@ async def delete_report(report_id: int, db: Session = Depends(db_dependency)):
     # 避免 DB 删除失败时向量索引已被清掉造成状态不一致。
     db.delete(report)
     db.commit()
+    try:
+        get_local_vector_store().delete_by_report_id(report_id)
+    except Exception:
+        pass
     try:
         await asyncio.to_thread(get_milvus_client().delete_by_report_id, report_id)
     except Exception:

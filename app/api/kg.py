@@ -6,6 +6,8 @@
 from typing import List
 from fastapi import APIRouter, HTTPException, Query, Path
 
+from app.data.local_kg import get_local_kg
+
 router = APIRouter()
 
 
@@ -37,13 +39,19 @@ def query_knowledge_graph(
 
     try:
         results = neo4j_client.query_by_entity(entity, limit=limit)
-        return {
-            "entity": entity,
-            "results": results,
-            "count": len(results)
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="知识图谱服务不可用，请稍后重试")
+        source = "neo4j"
+    except Exception:
+        results = []
+        source = "local_kg"
+    if not results:
+        results = get_local_kg().query_by_entity(entity, limit=limit)
+        source = "local_kg"
+    return {
+        "entity": entity,
+        "results": results,
+        "count": len(results),
+        "source": source,
+    }
 
 
 @router.get("/kg/symptoms/{disease}")
@@ -63,13 +71,19 @@ def get_disease_symptoms(
 
     try:
         symptoms = neo4j_client.get_related_symptoms(disease)
-        return {
-            "disease": disease,
-            "symptoms": symptoms,
-            "count": len(symptoms)
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="知识图谱服务不可用，请稍后重试")
+        source = "neo4j"
+    except Exception:
+        symptoms = []
+        source = "local_kg"
+    if not symptoms:
+        symptoms = get_local_kg().get_related_symptoms(disease)
+        source = "local_kg"
+    return {
+        "disease": disease,
+        "symptoms": symptoms,
+        "count": len(symptoms),
+        "source": source,
+    }
 
 
 @router.get("/kg/drugs/{disease}")
@@ -89,13 +103,19 @@ def get_disease_drugs(
 
     try:
         drugs = neo4j_client.get_related_drugs(disease)
-        return {
-            "disease": disease,
-            "drugs": drugs,
-            "count": len(drugs)
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="知识图谱服务不可用，请稍后重试")
+        source = "neo4j"
+    except Exception:
+        drugs = []
+        source = "local_kg"
+    if not drugs:
+        drugs = get_local_kg().get_related_drugs(disease)
+        source = "local_kg"
+    return {
+        "disease": disease,
+        "drugs": drugs,
+        "count": len(drugs),
+        "source": source,
+    }
 
 
 @router.get("/kg/examinations/{disease}")
@@ -115,13 +135,19 @@ def get_disease_examinations(
 
     try:
         examinations = neo4j_client.get_related_examinations(disease)
-        return {
-            "disease": disease,
-            "examinations": examinations,
-            "count": len(examinations)
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="知识图谱服务不可用，请稍后重试")
+        source = "neo4j"
+    except Exception:
+        examinations = []
+        source = "local_kg"
+    if not examinations:
+        examinations = get_local_kg().get_related_examinations(disease)
+        source = "local_kg"
+    return {
+        "disease": disease,
+        "examinations": examinations,
+        "count": len(examinations),
+        "source": source,
+    }
 
 
 @router.get("/kg/department/{symptom}")
@@ -141,13 +167,18 @@ def get_symptom_department(
 
     try:
         department = neo4j_client.get_department(symptom)
-        return {
-            "symptom": symptom,
-            "department": department,
-            "source": "knowledge_graph"
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="知识图谱服务不可用，请稍后重试")
+        source = "knowledge_graph"
+    except Exception:
+        department = None
+        source = "local_kg"
+    if not department:
+        department = get_local_kg().get_department(symptom)
+        source = "local_kg"
+    return {
+        "symptom": symptom,
+        "department": department,
+        "source": source,
+    }
 
 
 @router.post("/kg/diagnosis")
@@ -173,13 +204,19 @@ def find_diagnosis(
 
     try:
         diagnosis_paths = neo4j_client.find_diagnosis_path(symptoms)
-        return {
-            "input_symptoms": symptoms,
-            "possible_diagnoses": diagnosis_paths,
-            "count": len(diagnosis_paths)
-        }
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="知识图谱服务不可用，请稍后重试")
+        source = "neo4j"
+    except Exception:
+        diagnosis_paths = []
+        source = "local_kg"
+    if not diagnosis_paths:
+        diagnosis_paths = get_local_kg().find_diagnosis_path(symptoms)
+        source = "local_kg"
+    return {
+        "input_symptoms": symptoms,
+        "possible_diagnoses": diagnosis_paths,
+        "count": len(diagnosis_paths),
+        "source": source,
+    }
 
 
 @router.get("/kg/health")
@@ -195,12 +232,14 @@ def kg_health_check():
     try:
         connected = neo4j_client.connect()
         return {
-            "status": "healthy" if connected else "disconnected",
+            "status": "healthy" if connected else "local_fallback",
             "service": "neo4j",
-            "uri": neo4j_client.uri
+            "uri": neo4j_client.uri,
+            "local_fallback": "ready",
         }
-    except Exception as e:
+    except Exception:
         return {
-            "status": "error",
+            "status": "local_fallback",
             "service": "neo4j",
+            "local_fallback": "ready",
         }

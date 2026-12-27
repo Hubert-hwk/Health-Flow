@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.data.local_kg import get_local_kg
+from app.data.local_vector import get_local_vector_store
 from app.data.milvus_client import get_milvus_client
 from app.data.neo4j_client import get_neo4j_client
 from app.model.embedding import get_embedding_client
@@ -57,11 +59,27 @@ class MedicalRAGService:
     def vector_search(
         self, query: str, top_k: Optional[int] = None, department: Optional[str] = None
     ) -> List[Dict[str, Any]]:
+        k = top_k or self.top_k
+        embedding = None
+        values: List[Dict[str, Any]] = []
         try:
             embedding = self.embedding_client.embed(query)
-            values = self.milvus_client.search(embedding, top_k or self.top_k, department)
+            values = self.milvus_client.search(embedding, k, department) or []
         except Exception:
-            return []
+            values = []
+
+        if not values:
+            # Local-First zero-dependency fallback over SQLite report_chunks
+            try:
+                values = get_local_vector_store().search(
+                    query,
+                    top_k=k,
+                    department=department,
+                    query_embedding=embedding,
+                )
+            except Exception:
+                values = []
+
         results: list[dict[str, Any]] = []
         for index, item in enumerate(values):
             item = dict(item)
@@ -76,9 +94,10 @@ class MedicalRAGService:
         entities = self._extract_medical_entities(query)
         results: list[dict[str, Any]] = []
         for entity in entities[:5]:
+            entity_hits: list[dict[str, Any]] = []
             try:
                 if hasattr(self.neo4j_client, "query_by_entity"):
-                    graph_items = self.neo4j_client.query_by_entity(entity, limit=5)
+                    graph_items = self.neo4j_client.query_by_entity(entity, limit=5) or []
                 else:
                     graph_items = []
                 for item in graph_items:
@@ -92,31 +111,48 @@ class MedicalRAGService:
                             "path": result.get("path", []),
                         }
                     )
-                    results.append(result)
+                    entity_hits.append(result)
 
                 # Keep the domain-specific methods as a compatibility path for
                 # older Neo4j adapters and small test doubles.
                 for item in getattr(self.neo4j_client, "get_related_symptoms", lambda _: [])(entity):
-                    results.append({
+                    entity_hits.append({
                         "type": "symptom", "name": item.get("name", ""),
                         "description": item.get("description", ""), "entity": entity,
                         "source": "graph", "source_id": f"G-symptom-{entity}",
                     })
                 for item in getattr(self.neo4j_client, "get_related_drugs", lambda _: [])(entity):
-                    results.append({
+                    entity_hits.append({
                         "type": "drug", "name": item.get("name", ""),
                         "description": item.get("description", ""), "entity": entity,
                         "source": "graph", "source_id": f"G-drug-{entity}",
                     })
                 for item in getattr(self.neo4j_client, "find_diagnosis_path", lambda _: [])([entity]):
-                    results.append({
+                    entity_hits.append({
                         "type": "diagnosis", "name": item.get("disease", ""),
                         "description": item.get("description", ""), "entity": entity,
                         "matched_symptoms": item.get("matched_symptoms", []),
                         "source": "graph", "source_id": f"G-diagnosis-{entity}",
                     })
             except Exception:
-                continue
+                entity_hits = []
+
+            if not entity_hits:
+                # Local-First embedded medical ontology fallback
+                for item in get_local_kg().query_by_entity(entity, limit=5):
+                    result = dict(item)
+                    result.update(
+                        {
+                            "source": "graph",
+                            "source_id": result.get("source_id") or f"G-local-{entity}",
+                            "entity": entity,
+                            "content": result.get("description") or self._format_graph_item(result),
+                            "path": result.get("path", []),
+                        }
+                    )
+                    entity_hits.append(result)
+
+            results.extend(entity_hits)
         return self._deduplicate(results)[: top_k or self.top_k]
 
     def hybrid_search(

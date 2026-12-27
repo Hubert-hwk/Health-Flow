@@ -5,6 +5,7 @@
 
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 import json
@@ -12,6 +13,11 @@ import json
 from app.data.mysql_client import get_mysql_client
 from app.data.models import MedicalReport as ReportModel, MetricRecord as MetricModel
 from app.schema.report import MetricRecord
+from app.service.metric_normalizer import (
+    detect_subclinical_trends,
+    get_metric_aliases,
+    normalize_metric_name,
+)
 
 
 router = APIRouter()
@@ -41,26 +47,29 @@ def get_metric_trend(
         # 计算日期范围
         start_date = datetime.now() - timedelta(days=days)
 
-        # 查询该患者的报告
+        # 查询该患者的报告（按 exam_date/created_at 兼容跨年历史报告）
         reports = db.query(ReportModel).filter(
             ReportModel.patient_id == patient_id,
-            ReportModel.created_at >= start_date
-        ).order_by(ReportModel.created_at).all()
+            (ReportModel.exam_date >= start_date) | (ReportModel.created_at >= start_date),
+        ).order_by(ReportModel.exam_date, ReportModel.created_at).all()
 
         if not reports:
             return {
                 "patient_id": patient_id,
                 "metric_name": metric_name,
+                "canonical_name": normalize_metric_name(metric_name),
                 "data_points": [],
+                "subclinical_alerts": [],
                 "summary": "暂无数据"
             }
 
         report_ids = [r.id for r in reports]
+        aliases_lower = [a.lower() for a in get_metric_aliases(metric_name)]
 
-        # 查询该指标
+        # 查询该指标（含大小写无关的同义词归一化）
         metrics = db.query(MetricModel).filter(
             MetricModel.report_id.in_(report_ids),
-            MetricModel.metric_name == metric_name
+            func.lower(MetricModel.metric_name).in_(aliases_lower),
         ).all()
 
         # 构建趋势数据
@@ -122,10 +131,26 @@ def get_metric_trend(
             avg_value = min_value = max_value = None
             overall_trend = "未知"
 
+        subclinical_alerts = detect_subclinical_trends(
+            [
+                {
+                    "metric_name": normalize_metric_name(metric_name),
+                    "metric_value": dp["value"],
+                    "exam_date": dp["exam_date"],
+                    "unit": dp["unit"],
+                    "reference_range": dp["reference_range"],
+                    "abnormal_flag": dp["abnormal_flag"],
+                }
+                for dp in data_points
+            ]
+        )
+
         return {
             "patient_id": patient_id,
             "metric_name": metric_name,
+            "canonical_name": normalize_metric_name(metric_name),
             "data_points": data_points,
+            "subclinical_alerts": subclinical_alerts,
             "statistics": {
                 "count": len(values),
                 "average": round(avg_value, 2) if avg_value is not None else None,
@@ -319,4 +344,50 @@ def get_anomalies(
         return {
             "anomalies": anomalies,
             "summary": f"发现{len(anomalies)}项异常指标，{len(metric_groups)}项不同指标"
+        }
+
+
+@router.get("/metric/subclinical")
+def get_subclinical_trends(
+    patient_id: str,
+    days: int = Query(1460, ge=1, description="查询天数范围（默认近 4 年用于跨年趋势识别）"),
+):
+    """检测同一患者跨年/多次体检中连续单调上升或下降的隐性趋势预警（含同义词归一化）。"""
+    mysql_client = get_mysql_client()
+    with mysql_client.get_session() as db:
+        start_date = datetime.now() - timedelta(days=days)
+        reports = (
+            db.query(ReportModel)
+            .filter(
+                ReportModel.patient_id == patient_id,
+                (ReportModel.exam_date >= start_date) | (ReportModel.created_at >= start_date),
+            )
+            .order_by(ReportModel.exam_date, ReportModel.created_at)
+            .all()
+        )
+        if not reports:
+            return {"patient_id": patient_id, "alerts": [], "count": 0}
+
+        report_dates = {r.id: (r.exam_date or r.created_at) for r in reports}
+        metrics = (
+            db.query(MetricModel)
+            .filter(MetricModel.report_id.in_(list(report_dates.keys())))
+            .all()
+        )
+        records = [
+            {
+                "metric_name": m.metric_name,
+                "metric_value": m.metric_value,
+                "unit": m.unit,
+                "reference_range": m.reference_range,
+                "abnormal_flag": m.abnormal_flag,
+                "exam_date": report_dates[m.report_id].isoformat() if report_dates.get(m.report_id) else "",
+            }
+            for m in metrics
+        ]
+        alerts = detect_subclinical_trends(records)
+        return {
+            "patient_id": patient_id,
+            "alerts": alerts,
+            "count": len(alerts),
         }
